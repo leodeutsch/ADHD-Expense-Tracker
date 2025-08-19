@@ -1,0 +1,48 @@
+import React from "react";
+import { Dimensions, Text, View } from "react-native";
+import { theme } from "../../../utils/theme";
+import { GlassCard } from "../GlassCard";
+import { Icon, IconName } from "../Icon";
+import { styles } from "./styles";
+
+const { width } = Dimensions.get("window");
+const chartWidth = width - theme.spacing.md * 4; // Accounting for padding
+
+interface ChartCardProps {
+  title: string;
+  subtitle?: string;
+  icon: IconName;
+  children: React.ReactNode;
+}
+
+export const ChartCard: React.FC<ChartCardProps> = ({
+  title,
+  subtitle,
+  icon,
+  children,
+}) => {
+  return (
+    <GlassCard style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.titleSection}>
+          <Icon name={icon} size={20} color={theme.colors.primary} />
+          <View style={styles.titleText}>
+            <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+              {title}
+            </Text>
+            {subtitle && (
+              <Text
+                style={[styles.subtitle, { color: theme.colors.textSecondary }]}
+              >
+                {subtitle}
+              </Text>
+            )}
+          </View>
+        </View>
+      </View>
+      <View style={styles.content}>{children}</View>
+    </GlassCard>
+  );
+};
+
+export { chartWidth };

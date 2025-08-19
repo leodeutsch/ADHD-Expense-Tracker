@@ -1,0 +1,425 @@
+import { LinearGradient } from "expo-linear-gradient";
+import React, { useEffect, useState } from "react";
+import {
+  Alert,
+  RefreshControl,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import Animated, { FadeInLeft, FadeInUp } from "react-native-reanimated";
+import { CategoryChart } from "../../components/ui/CategoryChart";
+import { ChartCard } from "../../components/ui/ChartCard";
+import { GlassCard } from "../../components/ui/GlassCard";
+import { Icon } from "../../components/ui/Icon";
+import { InsightCard } from "../../components/ui/InsightCard";
+import { StatusCard } from "../../components/ui/StatusCard";
+import { TrendChart } from "../../components/ui/TrendChart";
+import { useSubscriptionStore } from "../../store/subscriptionStore";
+import { theme } from "../../utils/theme";
+import { styles } from "./styles";
+
+type PeriodType = "3m" | "6m" | "12m";
+
+export const InsightsScreen: React.FC = () => {
+  const {
+    dashboardData,
+    subscriptions,
+    loading,
+    loadSubscriptions,
+    calculateDashboardData,
+  } = useSubscriptionStore();
+  const [selectedPeriod, setSelectedPeriod] = useState<PeriodType>("6m");
+
+  useEffect(() => {
+    loadSubscriptions();
+    calculateDashboardData();
+  }, []);
+
+  const onRefresh = () => {
+    loadSubscriptions();
+    calculateDashboardData();
+  };
+
+  // Mock data para demonstração
+  const generateTrendData = (period: PeriodType) => {
+    const months = [
+      "Jan",
+      "Fev",
+      "Mar",
+      "Abr",
+      "Mai",
+      "Jun",
+      "Jul",
+      "Ago",
+      "Set",
+      "Out",
+      "Nov",
+      "Dez",
+    ];
+    const currentMonth = new Date().getMonth();
+
+    const monthCount = period === "3m" ? 3 : period === "6m" ? 6 : 12;
+    const data = [];
+
+    for (let i = monthCount - 1; i >= 0; i--) {
+      const monthIndex = (currentMonth - i + 12) % 12;
+      const baseAmount = dashboardData?.monthlyTotal || 250;
+      const variation = (Math.random() - 0.5) * 100;
+
+      data.push({
+        month: months[monthIndex],
+        amount: Math.max(0, baseAmount + variation),
+      });
+    }
+
+    return data;
+  };
+
+  const generateInsights = () => {
+    if (!dashboardData) return [];
+
+    const insights = [];
+
+    // Insight sobre gasto total
+    if (dashboardData.monthlyTotal > 300) {
+      insights.push({
+        title: "Gastos elevados detectados",
+        description: `Você está gastando R$ ${dashboardData.monthlyTotal.toFixed(
+          2
+        )} por mês. Considere revisar suas assinaturas.`,
+        type: "warning" as const,
+        icon: "alert-triangle" as const,
+      });
+    } else if (dashboardData.monthlyTotal < 100) {
+      insights.push({
+        title: "Gastos controlados",
+        description:
+          "Parabéns! Seus gastos com assinaturas estão bem controlados.",
+        type: "success" as const,
+        icon: "check-circle" as const,
+      });
+    }
+
+    // Insight sobre assinaturas vencendo
+    if (dashboardData.expiringSoon.length > 0) {
+      insights.push({
+        title: "Assinaturas vencendo",
+        description: `${dashboardData.expiringSoon.length} assinatura${
+          dashboardData.expiringSoon.length > 1 ? "s" : ""
+        } vencendo nos próximos 7 dias.`,
+        type: "info" as const,
+        icon: "clock" as const,
+      });
+    }
+
+    // Insight sobre categoria dominante
+    if (dashboardData.categoryBreakdown.length > 0) {
+      const topCategory = dashboardData.categoryBreakdown[0];
+      if (topCategory.percentage > 50) {
+        insights.push({
+          title: "Categoria dominante",
+          description: `${
+            topCategory.category
+          } representa ${topCategory.percentage.toFixed(
+            0
+          )}% dos seus gastos. Considere diversificar.`,
+          type: "tip" as const,
+          icon: "pie-chart" as const,
+        });
+      }
+    }
+
+    // Insight sobre economia
+    insights.push({
+      title: "Dica de economia",
+      description:
+        "Revise assinaturas anuais. Podem ser até 20% mais baratas que mensais.",
+      type: "tip" as const,
+      icon: "lightbulb" as const,
+    });
+
+    return insights;
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    }).format(amount);
+  };
+
+  const trendData = generateTrendData(selectedPeriod);
+  const insights = generateInsights();
+  const averageMonthly =
+    trendData.reduce((sum, item) => sum + item.amount, 0) / trendData.length;
+  const lastMonth = trendData[trendData.length - 1]?.amount || 0;
+  const growth = lastMonth > averageMonthly ? "up" : "down";
+  const growthPercentage = Math.abs(
+    ((lastMonth - averageMonthly) / averageMonthly) * 100
+  );
+
+  const PeriodButton: React.FC<{ period: PeriodType; label: string }> = ({
+    period,
+    label,
+  }) => (
+    <TouchableOpacity
+      style={[
+        styles.periodButton,
+        selectedPeriod === period && styles.periodButtonActive,
+      ]}
+      onPress={() => setSelectedPeriod(period)}
+    >
+      <Text
+        style={[
+          styles.periodText,
+          selectedPeriod === period && styles.periodTextActive,
+          {
+            color:
+              selectedPeriod === period
+                ? theme.colors.white
+                : theme.colors.textSecondary,
+          },
+        ]}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={styles.container}>
+      {/* Background Gradient */}
+      <LinearGradient
+        colors={[
+          theme.colors.info + "15",
+          theme.colors.background,
+          theme.colors.background,
+        ]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          refreshControl={
+            <RefreshControl refreshing={loading} onRefresh={onRefresh} />
+          }
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Header */}
+          <Animated.View entering={FadeInUp.delay(100)} style={styles.header}>
+            <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+              Insights
+            </Text>
+            <Text
+              style={[styles.subtitle, { color: theme.colors.textSecondary }]}
+            >
+              Análise dos seus gastos e tendências
+            </Text>
+          </Animated.View>
+
+          {/* Key Metrics */}
+          <Animated.View entering={FadeInUp.delay(200)} style={styles.section}>
+            <View style={styles.metricsGrid}>
+              <StatusCard
+                title="Média Mensal"
+                value={formatCurrency(averageMonthly)}
+                status="info"
+                icon="activity"
+                subtitle={`Últimos ${
+                  selectedPeriod === "3m"
+                    ? "3"
+                    : selectedPeriod === "6m"
+                    ? "6"
+                    : "12"
+                } meses`}
+              />
+
+              <StatusCard
+                title={growth === "up" ? "Crescimento" : "Redução"}
+                value={`${growthPercentage.toFixed(1)}%`}
+                status={growth === "up" ? "warning" : "success"}
+                icon={growth === "up" ? "trending-up" : "trending-up"}
+                subtitle="Em relação à média"
+              />
+            </View>
+          </Animated.View>
+
+          {/* Trend Chart */}
+          <Animated.View
+            entering={FadeInLeft.delay(300)}
+            style={styles.section}
+          >
+            <ChartCard
+              title="Tendência de Gastos"
+              subtitle="Evolução dos gastos mensais"
+              icon="activity"
+            >
+              <View style={styles.periodSelector}>
+                <PeriodButton period="3m" label="3M" />
+                <PeriodButton period="6m" label="6M" />
+                <PeriodButton period="12m" label="12M" />
+              </View>
+              <TrendChart data={trendData} color={theme.colors.info} />
+            </ChartCard>
+          </Animated.View>
+
+          {/* Category Breakdown */}
+          {dashboardData?.categoryBreakdown &&
+            dashboardData.categoryBreakdown.length > 0 && (
+              <Animated.View
+                entering={FadeInLeft.delay(400)}
+                style={styles.section}
+              >
+                <ChartCard
+                  title="Gastos por Categoria"
+                  subtitle="Distribuição dos seus gastos"
+                  icon="pie-chart"
+                >
+                  <CategoryChart data={dashboardData.categoryBreakdown} />
+                </ChartCard>
+              </Animated.View>
+            )}
+
+          {/* Insights & Tips */}
+          <Animated.View
+            entering={FadeInLeft.delay(500)}
+            style={styles.section}
+          >
+            <View style={styles.sectionHeader}>
+              <Icon name="lightbulb" size={20} color={theme.colors.secondary} />
+              <Text
+                style={[
+                  styles.sectionTitle,
+                  { color: theme.colors.textPrimary },
+                ]}
+              >
+                Insights & Dicas
+              </Text>
+            </View>
+
+            {insights.map((insight, index) => (
+              <Animated.View
+                key={index}
+                entering={FadeInLeft.delay(600 + index * 100)}
+              >
+                <InsightCard
+                  title={insight.title}
+                  description={insight.description}
+                  type={insight.type}
+                  icon={insight.icon}
+                  onPress={() =>
+                    Alert.alert(insight.title, insight.description)
+                  }
+                />
+              </Animated.View>
+            ))}
+          </Animated.View>
+
+          {/* Quick Actions */}
+          <Animated.View
+            entering={FadeInLeft.delay(700)}
+            style={styles.section}
+          >
+            <GlassCard>
+              <View style={styles.sectionHeader}>
+                <Icon name="zap" size={20} color={theme.colors.primary} />
+                <Text
+                  style={[
+                    styles.sectionTitle,
+                    { color: theme.colors.textPrimary },
+                  ]}
+                >
+                  Ações Rápidas
+                </Text>
+              </View>
+
+              <View style={styles.actionsGrid}>
+                <TouchableOpacity
+                  style={styles.actionItem}
+                  onPress={() =>
+                    Alert.alert("Exportar", "Exportar relatório - Em breve!")
+                  }
+                >
+                  <Icon
+                    name="activity"
+                    size={24}
+                    color={theme.colors.primary}
+                  />
+                  <Text
+                    style={[
+                      styles.actionText,
+                      { color: theme.colors.textPrimary },
+                    ]}
+                  >
+                    Exportar Relatório
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.actionItem}
+                  onPress={() =>
+                    Alert.alert("Metas", "Definir metas - Em breve!")
+                  }
+                >
+                  <Icon
+                    name="target"
+                    size={24}
+                    color={theme.colors.secondary}
+                  />
+                  <Text
+                    style={[
+                      styles.actionText,
+                      { color: theme.colors.textPrimary },
+                    ]}
+                  >
+                    Definir Metas
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </GlassCard>
+          </Animated.View>
+
+          {/* Empty State */}
+          {!dashboardData?.totalActiveSubscriptions && (
+            <Animated.View entering={FadeInUp.delay(400)}>
+              <GlassCard>
+                <View style={styles.emptyContent}>
+                  <Icon
+                    name="bar-chart-3"
+                    size={48}
+                    color={theme.colors.textTertiary}
+                  />
+                  <Text
+                    style={[
+                      styles.emptyTitle,
+                      { color: theme.colors.textPrimary },
+                    ]}
+                  >
+                    Nenhum dado disponível
+                  </Text>
+                  <Text
+                    style={[
+                      styles.emptySubtitle,
+                      { color: theme.colors.textSecondary },
+                    ]}
+                  >
+                    Adicione algumas assinaturas para ver insights detalhados
+                  </Text>
+                </View>
+              </GlassCard>
+            </Animated.View>
+          )}
+
+          {/* Bottom spacing for tab bar */}
+          <View style={styles.bottomSpacing} />
+        </ScrollView>
+      </SafeAreaView>
+    </View>
+  );
+};
