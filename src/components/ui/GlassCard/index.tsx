@@ -4,6 +4,7 @@ import React from "react";
 import type { ColorValue } from "react-native";
 import { Platform, View, ViewStyle } from "react-native";
 import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import { theme } from "../../../utils/theme";
 import { createStyles } from "./styles";
 
@@ -25,6 +26,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   padding = theme.spacing.md,
 }) => {
   const styles = useStyles(createStyles);
+  const currentTheme = useTheme();
 
   const getBlurIntensity = () => {
     switch (variant) {
@@ -40,11 +42,11 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   const getGradientColors = (): [ColorValue, ColorValue] => {
     switch (variant) {
       case "light":
-        return ["rgba(255, 255, 255, 0.9)", "rgba(255, 255, 255, 0.7)"];
+        return [currentTheme.blur.medium, currentTheme.blur.light];
       case "heavy":
-        return ["rgba(255, 255, 255, 0.4)", "rgba(255, 255, 255, 0.2)"];
+        return [currentTheme.blur.heavy, currentTheme.blur.medium];
       default:
-        return ["rgba(255, 255, 255, 0.7)", "rgba(255, 255, 255, 0.5)"];
+        return [currentTheme.blur.heavy, currentTheme.blur.light];
     }
   };
 

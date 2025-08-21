@@ -6,14 +6,17 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useFocus } from "../../../contexts/FocusContext";
+import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import { useExpenseStore } from "../../../store/expenseStore";
-import { theme } from "../../../utils/theme";
 import { AnimatedSection } from "../AnimatedScreen";
 import { GlassCard } from "../GlassCard";
 import { Icon } from "../Icon";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 export const GamificationCard: React.FC = () => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const { stats, achievements } = useExpenseStore();
   const { isFocusMode } = useFocus();
 
@@ -40,7 +43,7 @@ export const GamificationCard: React.FC = () => {
   };
 
   useEffect(() => {
-    cardTranslateY.value = withSpring(isFocusMode ? 0 : 10, {
+    cardTranslateY.value = withSpring(isFocusMode ? 0 : 4, {
       damping: 20,
       stiffness: 200,
     });
@@ -67,14 +70,17 @@ export const GamificationCard: React.FC = () => {
             <Text style={styles.emoji}>{getStreakEmoji(stats.streakDays)}</Text>
             <View style={styles.streakInfo}>
               <Text
-                style={[styles.streakNumber, { color: theme.colors.primary }]}
+                style={[
+                  styles.streakNumber,
+                  { color: currentTheme.colors.primary },
+                ]}
               >
                 {stats.streakDays}
               </Text>
               <Text
                 style={[
                   styles.streakLabel,
-                  { color: theme.colors.textSecondary },
+                  { color: currentTheme.colors.textSecondary },
                 ]}
               >
                 dias consecutivos
@@ -82,7 +88,10 @@ export const GamificationCard: React.FC = () => {
             </View>
           </View>
           <Text
-            style={[styles.streakMessage, { color: theme.colors.textPrimary }]}
+            style={[
+              styles.streakMessage,
+              { color: currentTheme.colors.textPrimary },
+            ]}
           >
             {getStreakMessage(stats.streakDays)}
           </Text>
@@ -93,11 +102,15 @@ export const GamificationCard: React.FC = () => {
           <Animated.View style={animatedContainerStyle}>
             <View style={styles.statsGrid}>
               <View style={styles.statItem}>
-                <Icon name="trending-up" size={16} color={theme.colors.info} />
+                <Icon
+                  name="trending-up"
+                  size={16}
+                  color={currentTheme.colors.info}
+                />
                 <Text
                   style={[
                     styles.statValue,
-                    { color: theme.colors.textPrimary },
+                    { color: currentTheme.colors.textPrimary },
                   ]}
                 >
                   {stats.totalExpenses}
@@ -105,7 +118,7 @@ export const GamificationCard: React.FC = () => {
                 <Text
                   style={[
                     styles.statLabel,
-                    { color: theme.colors.textSecondary },
+                    { color: currentTheme.colors.textSecondary },
                   ]}
                 >
                   Total
@@ -116,12 +129,12 @@ export const GamificationCard: React.FC = () => {
                 <Icon
                   name="calendar"
                   size={16}
-                  color={theme.colors.secondary}
+                  color={currentTheme.colors.secondary}
                 />
                 <Text
                   style={[
                     styles.statValue,
-                    { color: theme.colors.textPrimary },
+                    { color: currentTheme.colors.textPrimary },
                   ]}
                 >
                   R${stats.weeklyTotal.toFixed(0)}
@@ -129,7 +142,7 @@ export const GamificationCard: React.FC = () => {
                 <Text
                   style={[
                     styles.statLabel,
-                    { color: theme.colors.textSecondary },
+                    { color: currentTheme.colors.textSecondary },
                   ]}
                 >
                   Esta semana
@@ -137,11 +150,15 @@ export const GamificationCard: React.FC = () => {
               </View>
 
               <View style={styles.statItem}>
-                <Icon name="target" size={16} color={theme.colors.warning} />
+                <Icon
+                  name="target"
+                  size={16}
+                  color={currentTheme.colors.warning}
+                />
                 <Text
                   style={[
                     styles.statValue,
-                    { color: theme.colors.textPrimary },
+                    { color: currentTheme.colors.textPrimary },
                   ]}
                 >
                   {unlockedAchievements.length}
@@ -149,7 +166,7 @@ export const GamificationCard: React.FC = () => {
                 <Text
                   style={[
                     styles.statLabel,
-                    { color: theme.colors.textSecondary },
+                    { color: currentTheme.colors.textSecondary },
                   ]}
                 >
                   Conquistas
@@ -164,12 +181,12 @@ export const GamificationCard: React.FC = () => {
                   <Icon
                     name="target"
                     size={14}
-                    color={theme.colors.secondary}
+                    color={currentTheme.colors.secondary}
                   />
                   <Text
                     style={[
                       styles.nextLabel,
-                      { color: theme.colors.textSecondary },
+                      { color: currentTheme.colors.textSecondary },
                     ]}
                   >
                     Próxima conquista
@@ -178,7 +195,7 @@ export const GamificationCard: React.FC = () => {
                 <Text
                   style={[
                     styles.achievementTitle,
-                    { color: theme.colors.textPrimary },
+                    { color: currentTheme.colors.textPrimary },
                   ]}
                 >
                   {nextAchievement.title}
@@ -193,7 +210,7 @@ export const GamificationCard: React.FC = () => {
                             nextAchievement.requirement) *
                           100
                         }%`,
-                        backgroundColor: theme.colors.secondary,
+                        backgroundColor: currentTheme.colors.secondary,
                       },
                     ]}
                   />
@@ -201,7 +218,7 @@ export const GamificationCard: React.FC = () => {
                 <Text
                   style={[
                     styles.progressText,
-                    { color: theme.colors.textTertiary },
+                    { color: currentTheme.colors.textTertiary },
                   ]}
                 >
                   {nextAchievement.currentProgress}/

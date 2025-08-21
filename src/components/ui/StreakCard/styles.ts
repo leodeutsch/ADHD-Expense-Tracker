@@ -1,61 +1,62 @@
 import { StyleSheet } from "react-native";
-import { theme } from "../../../utils/theme";
+import { Theme } from "../../../utils/theme";
 
-export const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    marginVertical: 8,
-    alignItems: "center",
+export const createStyles = (currentTheme: Theme) =>
+  StyleSheet.create({
+    container: {
+      padding: 20,
+      marginVertical: 8,
+      alignItems: "center",
 
-    backgroundColor: "rgba(76, 175, 80, 0.1)",
-    borderWidth: 1,
-    borderColor: "rgba(76, 175, 80, 0.2)",
-  },
+      backgroundColor: "rgba(76, 175, 80, 0.1)",
+      borderWidth: 1,
+      borderColor: "rgba(76, 175, 80, 0.2)",
+    },
 
-  header: {
-    alignItems: "center",
-    marginBottom: 12,
-  },
+    header: {
+      alignItems: "center",
+      marginBottom: 12,
+    },
 
-  emoji: {
-    fontSize: 48,
-    marginBottom: 8,
+    emoji: {
+      fontSize: 48,
+      marginBottom: 8,
 
-    textShadowColor: "rgba(0, 0, 0, 0.1)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-  },
+      textShadowColor: currentTheme.shadows.sm.shadowColor,
+      textShadowOffset: { width: 0, height: 2 },
+      textShadowRadius: 4,
+    },
 
-  streakNumber: {
-    fontSize: 36,
-    fontWeight: "bold",
-    color: theme.colors.primary,
-    marginBottom: 4,
+    streakNumber: {
+      fontSize: 36,
+      fontWeight: "bold",
+      color: currentTheme.colors.primary,
+      marginBottom: 4,
 
-    textShadowColor: "rgba(76, 175, 80, 0.3)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
-  },
+      textShadowColor: "rgba(76, 175, 80, 0.3)",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 2,
+    },
 
-  streakLabel: {
-    fontSize: 14,
-    color: theme.colors.textSecondary,
-    fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
+    streakLabel: {
+      fontSize: 14,
+      color: currentTheme.colors.textSecondary,
+      fontWeight: "600",
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+    },
 
-  encouragement: {
-    fontSize: 16,
-    color: theme.colors.textSecondary,
-    textAlign: "center",
-    lineHeight: 22,
-    fontWeight: "500",
+    encouragement: {
+      fontSize: 16,
+      color: currentTheme.colors.textSecondary,
+      textAlign: "center",
+      lineHeight: 22,
+      fontWeight: "500",
 
-    paddingHorizontal: 4,
+      paddingHorizontal: 4,
 
-    textShadowColor: "rgba(0, 0, 0, 0.05)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 1,
-  },
-});
+      textShadowColor: currentTheme.shadows.sm.shadowColor,
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 1,
+    },
+  });

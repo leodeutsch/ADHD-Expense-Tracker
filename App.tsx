@@ -31,7 +31,7 @@ export default function App() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <FocusProvider>
             <ThemeProvider>
-              <StatusBar style="dark" />
+              <StatusBar style="auto" />
               <AppNavigator />
             </ThemeProvider>
           </FocusProvider>

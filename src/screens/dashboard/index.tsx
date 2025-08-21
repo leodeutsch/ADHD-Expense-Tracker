@@ -22,11 +22,12 @@ import { Icon } from "../../components/ui/Icon";
 import { NotificationSettingsCard } from "../../components/ui/NotificationSettingsCard";
 import { StatusCard } from "../../components/ui/StatusCard";
 import { useFocus } from "../../contexts/FocusContext";
+import { useStyles } from "../../hooks/useStyles";
+import { useTheme } from "../../hooks/useTheme";
 import { useExpenseStore } from "../../store/expenseStore";
 import { useSubscriptionStore } from "../../store/subscriptionStore";
 import { RootStackParamList } from "../../types";
-import { theme } from "../../utils/theme";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 type DashboardNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -34,6 +35,8 @@ const { width } = Dimensions.get("window");
 
 export const DashboardScreen: React.FC = () => {
   const { isFocusMode } = useFocus();
+  const styles = useStyles(createStyles);
+  const currentTheme = useTheme();
   const navigation = useNavigation<DashboardNavigationProp>();
 
   // Subscription Store
@@ -92,16 +95,20 @@ export const DashboardScreen: React.FC = () => {
   const focusColors = isFocusMode
     ? {
         primary: "#6B73FF",
-        background: "#F8F9FA",
-        gradient: ["#E3F2FD", "#F3E5F5", "#F8F9FA"],
+        background: currentTheme.colors.background,
+        gradient: [
+          currentTheme.colors.textTertiary + "15",
+          currentTheme.colors.background,
+          currentTheme.colors.background,
+        ],
       }
     : {
-        primary: theme.colors.primary,
-        background: theme.colors.background,
+        primary: currentTheme.colors.primary,
+        background: currentTheme.colors.background,
         gradient: [
-          theme.colors.primary + "15",
-          theme.colors.background,
-          theme.colors.background,
+          currentTheme.colors.primary + "15",
+          currentTheme.colors.background,
+          currentTheme.colors.background,
         ],
       };
 
@@ -110,7 +117,10 @@ export const DashboardScreen: React.FC = () => {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: focusColors.background }]}
+      style={[
+        styles.container,
+        { backgroundColor: currentTheme.colors.background },
+      ]}
     >
       {/* Background Gradient */}
       <LinearGradient
@@ -151,7 +161,7 @@ export const DashboardScreen: React.FC = () => {
                     {
                       color: isFocusMode
                         ? focusColors.primary
-                        : theme.colors.textPrimary,
+                        : currentTheme.colors.textPrimary,
                     },
                   ]}
                 >
@@ -170,7 +180,7 @@ export const DashboardScreen: React.FC = () => {
                     color={
                       isFocusMode
                         ? focusColors.primary
-                        : theme.colors.textSecondary
+                        : currentTheme.colors.textSecondary
                     }
                   />
                 </TouchableOpacity>
@@ -186,7 +196,7 @@ export const DashboardScreen: React.FC = () => {
                 <Text
                   style={[
                     styles.subtitle,
-                    { color: theme.colors.textSecondary },
+                    { color: currentTheme.colors.textSecondary },
                   ]}
                 >
                   {isFocusMode
@@ -247,12 +257,12 @@ export const DashboardScreen: React.FC = () => {
                           <Icon
                             name="activity"
                             size={20}
-                            color={theme.colors.info}
+                            color={currentTheme.colors.info}
                           />
                           <Text
                             style={[
                               styles.sectionTitle,
-                              { color: theme.colors.textPrimary },
+                              { color: currentTheme.colors.textPrimary },
                             ]}
                           >
                             Despesas Recentes
@@ -267,14 +277,17 @@ export const DashboardScreen: React.FC = () => {
                             <View
                               style={[
                                 styles.categoryDot,
-                                { backgroundColor: theme.colors.secondary },
+                                {
+                                  backgroundColor:
+                                    currentTheme.colors.secondary,
+                                },
                               ]}
                             />
                             <View style={styles.subscriptionInfo}>
                               <Text
                                 style={[
                                   styles.subscriptionName,
-                                  { color: theme.colors.textPrimary },
+                                  { color: currentTheme.colors.textPrimary },
                                 ]}
                               >
                                 {expense.description}
@@ -282,7 +295,7 @@ export const DashboardScreen: React.FC = () => {
                               <Text
                                 style={[
                                   styles.subscriptionDate,
-                                  { color: theme.colors.textSecondary },
+                                  { color: currentTheme.colors.textSecondary },
                                 ]}
                               >
                                 {format(
@@ -295,7 +308,7 @@ export const DashboardScreen: React.FC = () => {
                             <Text
                               style={[
                                 styles.subscriptionPrice,
-                                { color: theme.colors.textPrimary },
+                                { color: currentTheme.colors.textPrimary },
                               ]}
                             >
                               {formatCurrency(expense.amount)}
@@ -319,12 +332,12 @@ export const DashboardScreen: React.FC = () => {
                           <Icon
                             name="alert-triangle"
                             size={20}
-                            color={theme.colors.warning}
+                            color={currentTheme.colors.warning}
                           />
                           <Text
                             style={[
                               styles.sectionTitle,
-                              { color: theme.colors.textPrimary },
+                              { color: currentTheme.colors.textPrimary },
                             ]}
                           >
                             Vencendo em Breve
@@ -348,7 +361,7 @@ export const DashboardScreen: React.FC = () => {
                                 <Text
                                   style={[
                                     styles.subscriptionName,
-                                    { color: theme.colors.textPrimary },
+                                    { color: currentTheme.colors.textPrimary },
                                   ]}
                                 >
                                   {subscription.name}
@@ -356,7 +369,9 @@ export const DashboardScreen: React.FC = () => {
                                 <Text
                                   style={[
                                     styles.subscriptionDate,
-                                    { color: theme.colors.textSecondary },
+                                    {
+                                      color: currentTheme.colors.textSecondary,
+                                    },
                                   ]}
                                 >
                                   {format(
@@ -369,7 +384,7 @@ export const DashboardScreen: React.FC = () => {
                               <Text
                                 style={[
                                   styles.subscriptionPrice,
-                                  { color: theme.colors.textPrimary },
+                                  { color: currentTheme.colors.textPrimary },
                                 ]}
                               >
                                 {formatCurrency(subscription.price)}
@@ -389,12 +404,12 @@ export const DashboardScreen: React.FC = () => {
                           <Icon
                             name="pie-chart"
                             size={20}
-                            color={theme.colors.info}
+                            color={currentTheme.colors.info}
                           />
                           <Text
                             style={[
                               styles.sectionTitle,
-                              { color: theme.colors.textPrimary },
+                              { color: currentTheme.colors.textPrimary },
                             ]}
                           >
                             Gastos por Categoria
@@ -420,7 +435,9 @@ export const DashboardScreen: React.FC = () => {
                                   <Text
                                     style={[
                                       styles.categoryName,
-                                      { color: theme.colors.textPrimary },
+                                      {
+                                        color: currentTheme.colors.textPrimary,
+                                      },
                                     ]}
                                   >
                                     {category.category} (Assinaturas)
@@ -428,7 +445,10 @@ export const DashboardScreen: React.FC = () => {
                                   <Text
                                     style={[
                                       styles.categoryCount,
-                                      { color: theme.colors.textSecondary },
+                                      {
+                                        color:
+                                          currentTheme.colors.textSecondary,
+                                      },
                                     ]}
                                   >
                                     {category.subscriptionCount} assinatura
@@ -440,7 +460,7 @@ export const DashboardScreen: React.FC = () => {
                                 <Text
                                   style={[
                                     styles.categoryPrice,
-                                    { color: theme.colors.textPrimary },
+                                    { color: currentTheme.colors.textPrimary },
                                   ]}
                                 >
                                   {formatCurrency(category.monthlyTotal)}
@@ -448,7 +468,9 @@ export const DashboardScreen: React.FC = () => {
                                 <Text
                                   style={[
                                     styles.categoryPercentage,
-                                    { color: theme.colors.textSecondary },
+                                    {
+                                      color: currentTheme.colors.textSecondary,
+                                    },
                                   ]}
                                 >
                                   {category.percentage.toFixed(0)}%
@@ -469,14 +491,19 @@ export const DashboardScreen: React.FC = () => {
                                 <View
                                   style={[
                                     styles.categoryColor,
-                                    { backgroundColor: theme.colors.secondary },
+                                    {
+                                      backgroundColor:
+                                        currentTheme.colors.secondary,
+                                    },
                                   ]}
                                 />
                                 <View>
                                   <Text
                                     style={[
                                       styles.categoryName,
-                                      { color: theme.colors.textPrimary },
+                                      {
+                                        color: currentTheme.colors.textPrimary,
+                                      },
                                     ]}
                                   >
                                     {category} (Despesas)
@@ -484,7 +511,10 @@ export const DashboardScreen: React.FC = () => {
                                   <Text
                                     style={[
                                       styles.categoryCount,
-                                      { color: theme.colors.textSecondary },
+                                      {
+                                        color:
+                                          currentTheme.colors.textSecondary,
+                                      },
                                     ]}
                                   >
                                     Últimos 30 dias
@@ -495,7 +525,7 @@ export const DashboardScreen: React.FC = () => {
                                 <Text
                                   style={[
                                     styles.categoryPrice,
-                                    { color: theme.colors.textPrimary },
+                                    { color: currentTheme.colors.textPrimary },
                                   ]}
                                 >
                                   {formatCurrency(total)}
@@ -515,12 +545,12 @@ export const DashboardScreen: React.FC = () => {
                           <Icon
                             name="lightbulb"
                             size={20}
-                            color={theme.colors.secondary}
+                            color={currentTheme.colors.secondary}
                           />
                           <Text
                             style={[
                               styles.sectionTitle,
-                              { color: theme.colors.textPrimary },
+                              { color: currentTheme.colors.textPrimary },
                             ]}
                           >
                             Insights
@@ -532,12 +562,12 @@ export const DashboardScreen: React.FC = () => {
                             <Icon
                               name="zap"
                               size={16}
-                              color={theme.colors.secondary}
+                              color={currentTheme.colors.secondary}
                             />
                             <Text
                               style={[
                                 styles.insightText,
-                                { color: theme.colors.textPrimary },
+                                { color: currentTheme.colors.textPrimary },
                               ]}
                             >
                               {insight}
@@ -551,12 +581,12 @@ export const DashboardScreen: React.FC = () => {
                             <Icon
                               name="trending-up"
                               size={16}
-                              color={theme.colors.info}
+                              color={currentTheme.colors.info}
                             />
                             <Text
                               style={[
                                 styles.insightText,
-                                { color: theme.colors.textPrimary },
+                                { color: currentTheme.colors.textPrimary },
                               ]}
                             >
                               Você registrou {expenseStats.totalExpenses}{" "}
@@ -588,7 +618,7 @@ export const DashboardScreen: React.FC = () => {
                 <Text
                   style={[
                     styles.insightText,
-                    { color: theme.colors.textSecondary },
+                    { color: currentTheme.colors.textSecondary },
                   ]}
                 >
                   Aproveite este tempo para se concentrar no que realmente

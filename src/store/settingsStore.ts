@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Appearance } from "react-native";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { AppSettings } from "../types"; // Import the refined type for strong typing
@@ -17,6 +18,7 @@ const defaultSettings: AppSettings = {
 interface SettingsStore {
   settings: AppSettings;
   loading: boolean;
+  isDarkMode: boolean;
   loadSettings: () => Promise<void>;
   updateSetting: <K extends keyof AppSettings>(
     key: K,
@@ -30,6 +32,7 @@ export const useSettingsStore = create<SettingsStore>()(
     (set, get) => ({
       settings: defaultSettings,
       loading: false,
+      isDarkMode: false,
 
       loadSettings: async () => {
         set({ loading: true });
@@ -66,6 +69,18 @@ export const useSettingsStore = create<SettingsStore>()(
         } catch (error) {
           console.error("Error resetting settings:", error);
         }
+      },
+
+      exportSettings: async () => {
+        const currentSettings = get().settings;
+        const systemScheme = Appearance.getColorScheme();
+        const isDark =
+          currentSettings.theme === "dark" ||
+          (currentSettings.theme === "system" && systemScheme === "dark"); // Computa "se é dark ou não"
+
+        set({
+          isDarkMode: isDark,
+        });
       },
     }),
     {

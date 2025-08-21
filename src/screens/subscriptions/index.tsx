@@ -15,14 +15,17 @@ import { AnimatedSection } from "../../components/ui/AnimatedScreen";
 import { GlassCard } from "../../components/ui/GlassCard";
 import { Icon } from "../../components/ui/Icon";
 import { SubscriptionCard } from "../../components/ui/SubscriptionCard";
+import { useStyles } from "../../hooks/useStyles";
+import { useTheme } from "../../hooks/useTheme";
 import { useSubscriptionStore } from "../../store/subscriptionStore";
 import { Subscription } from "../../types";
-import { theme } from "../../utils/theme";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 type FilterType = "all" | "active" | "expiring" | "paused";
 
 export const SubscriptionsScreen: React.FC = () => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const { subscriptions, loading, loadSubscriptions, deleteSubscription } =
     useSubscriptionStore();
   const [filter, setFilter] = useState<FilterType>("all");
@@ -150,8 +153,8 @@ export const SubscriptionsScreen: React.FC = () => {
           {
             color:
               filter === filterType
-                ? theme.colors.white
-                : theme.colors.textSecondary,
+                ? currentTheme.colors.white
+                : currentTheme.colors.textSecondary,
           },
         ]}
       >
@@ -161,13 +164,18 @@ export const SubscriptionsScreen: React.FC = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: currentTheme.colors.background },
+      ]}
+    >
       {/* Background Gradient */}
       <LinearGradient
         colors={[
-          theme.colors.secondary + "15",
-          theme.colors.background,
-          theme.colors.background,
+          currentTheme.colors.primary + "15",
+          currentTheme.colors.background,
+          currentTheme.colors.background,
         ]}
         style={StyleSheet.absoluteFill}
       />
@@ -184,11 +192,16 @@ export const SubscriptionsScreen: React.FC = () => {
           {/* Header */}
           <AnimatedSection style={styles.header}>
             <View style={styles.headerContent}>
-              <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+              <Text
+                style={[
+                  styles.title,
+                  { color: currentTheme.colors.textPrimary },
+                ]}
+              >
                 Assinaturas
               </Text>
               <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
-                <Icon name="plus" size={24} color={theme.colors.white} />
+                <Icon name="plus" size={24} color={currentTheme.colors.white} />
               </TouchableOpacity>
             </View>
           </AnimatedSection>
@@ -201,7 +214,7 @@ export const SubscriptionsScreen: React.FC = () => {
                   <Text
                     style={[
                       styles.summaryLabel,
-                      { color: theme.colors.textSecondary },
+                      { color: currentTheme.colors.textSecondary },
                     ]}
                   >
                     Total Mensal
@@ -209,7 +222,7 @@ export const SubscriptionsScreen: React.FC = () => {
                   <Text
                     style={[
                       styles.summaryValue,
-                      { color: theme.colors.textPrimary },
+                      { color: currentTheme.colors.textPrimary },
                     ]}
                   >
                     {formatTotal(subscriptions)}
@@ -220,7 +233,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statValue,
-                        { color: theme.colors.success },
+                        { color: currentTheme.colors.success },
                       ]}
                     >
                       {getFilterCount("active")}
@@ -228,7 +241,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statLabel,
-                        { color: theme.colors.textTertiary },
+                        { color: currentTheme.colors.textTertiary },
                       ]}
                     >
                       Ativas
@@ -239,7 +252,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statValue,
-                        { color: theme.colors.warning },
+                        { color: currentTheme.colors.warning },
                       ]}
                     >
                       {getFilterCount("expiring")}
@@ -247,7 +260,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statLabel,
-                        { color: theme.colors.textTertiary },
+                        { color: currentTheme.colors.textTertiary },
                       ]}
                     >
                       Vencendo
@@ -258,7 +271,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statValue,
-                        { color: theme.colors.textTertiary },
+                        { color: currentTheme.colors.textTertiary },
                       ]}
                     >
                       {getFilterCount("paused")}
@@ -266,7 +279,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statLabel,
-                        { color: theme.colors.textTertiary },
+                        { color: currentTheme.colors.textTertiary },
                       ]}
                     >
                       Pausadas
@@ -319,12 +332,12 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Icon
                       name="repeat"
                       size={48}
-                      color={theme.colors.textTertiary}
+                      color={currentTheme.colors.textTertiary}
                     />
                     <Text
                       style={[
                         styles.emptyTitle,
-                        { color: theme.colors.textPrimary },
+                        { color: currentTheme.colors.textPrimary },
                       ]}
                     >
                       {filter === "all"
@@ -334,7 +347,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.emptySubtitle,
-                        { color: theme.colors.textSecondary },
+                        { color: currentTheme.colors.textSecondary },
                       ]}
                     >
                       {filter === "all"
@@ -349,7 +362,7 @@ export const SubscriptionsScreen: React.FC = () => {
                         <Text
                           style={[
                             styles.emptyButtonText,
-                            { color: theme.colors.primary },
+                            { color: currentTheme.colors.primary },
                           ]}
                         >
                           Adicionar Assinatura

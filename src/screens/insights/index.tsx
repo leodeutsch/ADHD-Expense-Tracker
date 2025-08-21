@@ -18,13 +18,16 @@ import { Icon } from "../../components/ui/Icon";
 import { InsightCard } from "../../components/ui/InsightCard";
 import { StatusCard } from "../../components/ui/StatusCard";
 import { TrendChart } from "../../components/ui/TrendChart";
+import { useStyles } from "../../hooks/useStyles";
+import { useTheme } from "../../hooks/useTheme";
 import { useSubscriptionStore } from "../../store/subscriptionStore";
-import { theme } from "../../utils/theme";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 type PeriodType = "3m" | "6m" | "12m";
 
 export const InsightsScreen: React.FC = () => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const {
     dashboardData,
     subscriptions,
@@ -180,8 +183,8 @@ export const InsightsScreen: React.FC = () => {
           {
             color:
               selectedPeriod === period
-                ? theme.colors.white
-                : theme.colors.textSecondary,
+                ? currentTheme.colors.white
+                : currentTheme.colors.textSecondary,
           },
         ]}
       >
@@ -191,13 +194,18 @@ export const InsightsScreen: React.FC = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: currentTheme.colors.background },
+      ]}
+    >
       {/* Background Gradient */}
       <LinearGradient
         colors={[
-          theme.colors.info + "15",
-          theme.colors.background,
-          theme.colors.background,
+          currentTheme.colors.primary + "15",
+          currentTheme.colors.background,
+          currentTheme.colors.background,
         ]}
         style={StyleSheet.absoluteFill}
       />
@@ -213,11 +221,16 @@ export const InsightsScreen: React.FC = () => {
         >
           {/* Header */}
           <AnimatedSection delay={50} style={styles.header}>
-            <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+            <Text
+              style={[styles.title, { color: currentTheme.colors.textPrimary }]}
+            >
               Insights
             </Text>
             <Text
-              style={[styles.subtitle, { color: theme.colors.textSecondary }]}
+              style={[
+                styles.subtitle,
+                { color: currentTheme.colors.textSecondary },
+              ]}
             >
               Análise dos seus gastos e tendências
             </Text>
@@ -262,7 +275,7 @@ export const InsightsScreen: React.FC = () => {
                 <PeriodButton period="6m" label="6M" />
                 <PeriodButton period="12m" label="12M" />
               </View>
-              <TrendChart data={trendData} color={theme.colors.info} />
+              <TrendChart data={trendData} color={currentTheme.colors.info} />
             </ChartCard>
           </AnimatedSection>
 
@@ -283,11 +296,15 @@ export const InsightsScreen: React.FC = () => {
           {/* Insights & Tips */}
           <AnimatedSection delay={450} style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Icon name="lightbulb" size={20} color={theme.colors.secondary} />
+              <Icon
+                name="lightbulb"
+                size={20}
+                color={currentTheme.colors.secondary}
+              />
               <Text
                 style={[
                   styles.sectionTitle,
-                  { color: theme.colors.textPrimary },
+                  { color: currentTheme.colors.textPrimary },
                 ]}
               >
                 Insights & Dicas
@@ -295,7 +312,10 @@ export const InsightsScreen: React.FC = () => {
             </View>
 
             {insights.map((insight, index) => (
-              <AnimatedSection key={`insight-${index}`} delay={550 + index * 100}>
+              <AnimatedSection
+                key={`insight-${index}`}
+                delay={550 + index * 100}
+              >
                 <InsightCard
                   title={insight.title}
                   description={insight.description}
@@ -313,11 +333,15 @@ export const InsightsScreen: React.FC = () => {
           <AnimatedSection delay={650} style={styles.section}>
             <GlassCard>
               <View style={styles.sectionHeader}>
-                <Icon name="zap" size={20} color={theme.colors.primary} />
+                <Icon
+                  name="zap"
+                  size={20}
+                  color={currentTheme.colors.primary}
+                />
                 <Text
                   style={[
                     styles.sectionTitle,
-                    { color: theme.colors.textPrimary },
+                    { color: currentTheme.colors.textPrimary },
                   ]}
                 >
                   Ações Rápidas
@@ -334,12 +358,12 @@ export const InsightsScreen: React.FC = () => {
                   <Icon
                     name="activity"
                     size={24}
-                    color={theme.colors.primary}
+                    color={currentTheme.colors.primary}
                   />
                   <Text
                     style={[
                       styles.actionText,
-                      { color: theme.colors.textPrimary },
+                      { color: currentTheme.colors.textPrimary },
                     ]}
                   >
                     Exportar Relatório
@@ -355,12 +379,12 @@ export const InsightsScreen: React.FC = () => {
                   <Icon
                     name="target"
                     size={24}
-                    color={theme.colors.secondary}
+                    color={currentTheme.colors.secondary}
                   />
                   <Text
                     style={[
                       styles.actionText,
-                      { color: theme.colors.textPrimary },
+                      { color: currentTheme.colors.textPrimary },
                     ]}
                   >
                     Definir Metas
@@ -378,12 +402,12 @@ export const InsightsScreen: React.FC = () => {
                   <Icon
                     name="bar-chart-3"
                     size={48}
-                    color={theme.colors.textTertiary}
+                    color={currentTheme.colors.textTertiary}
                   />
                   <Text
                     style={[
                       styles.emptyTitle,
-                      { color: theme.colors.textPrimary },
+                      { color: currentTheme.colors.textPrimary },
                     ]}
                   >
                     Nenhum dado disponível
@@ -391,7 +415,7 @@ export const InsightsScreen: React.FC = () => {
                   <Text
                     style={[
                       styles.emptySubtitle,
-                      { color: theme.colors.textSecondary },
+                      { color: currentTheme.colors.textSecondary },
                     ]}
                   >
                     Adicione algumas assinaturas para ver insights detalhados

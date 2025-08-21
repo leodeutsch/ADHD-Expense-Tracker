@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { Alert, Switch, Text, TouchableOpacity, View } from "react-native";
+import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import {
   notificationService,
   NotificationSettings,
 } from "../../../services/NotificationService";
 import { useSubscriptionStore } from "../../../store/subscriptionStore";
-import { theme } from "../../../utils/theme";
 import { GlassCard } from "../GlassCard";
 import { Icon } from "../Icon";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 export const NotificationSettingsCard: React.FC = () => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const { notificationsEnabled, toggleNotifications, testNotification } =
     useSubscriptionStore();
   const [settings, setSettings] = useState<NotificationSettings>(
@@ -82,10 +85,17 @@ export const NotificationSettingsCard: React.FC = () => {
   }> = ({ title, subtitle, icon, value, onToggle, disabled = false }) => (
     <View style={styles.settingRow}>
       <View style={styles.settingInfo}>
-        <Icon name={icon as any} size={20} color={theme.colors.primary} />
+        <Icon
+          name={icon as any}
+          size={20}
+          color={currentTheme.colors.primary}
+        />
         <View style={styles.settingText}>
           <Text
-            style={[styles.settingTitle, { color: theme.colors.textPrimary }]}
+            style={[
+              styles.settingTitle,
+              { color: currentTheme.colors.textPrimary },
+            ]}
           >
             {title}
           </Text>
@@ -93,7 +103,7 @@ export const NotificationSettingsCard: React.FC = () => {
             <Text
               style={[
                 styles.settingSubtitle,
-                { color: theme.colors.textSecondary },
+                { color: currentTheme.colors.textSecondary },
               ]}
             >
               {subtitle}
@@ -106,10 +116,12 @@ export const NotificationSettingsCard: React.FC = () => {
         onValueChange={onToggle}
         disabled={disabled}
         trackColor={{
-          false: theme.colors.gray4,
-          true: theme.colors.primary + "50",
+          false: currentTheme.colors.gray4,
+          true: currentTheme.colors.primary + "50",
         }}
-        thumbColor={value ? theme.colors.primary : theme.colors.gray5}
+        thumbColor={
+          value ? currentTheme.colors.primary : currentTheme.colors.gray5
+        }
       />
     </View>
   );
@@ -118,12 +130,19 @@ export const NotificationSettingsCard: React.FC = () => {
     <GlassCard style={styles.container}>
       <View style={styles.header}>
         <View style={styles.titleSection}>
-          <Icon name="bell" size={20} color={theme.colors.primary} />
-          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+          <Icon name="bell" size={20} color={currentTheme.colors.primary} />
+          <Text
+            style={[styles.title, { color: currentTheme.colors.textPrimary }]}
+          >
             Notificações
           </Text>
         </View>
-        <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
+        <Text
+          style={[
+            styles.subtitle,
+            { color: currentTheme.colors.textSecondary },
+          ]}
+        >
           {scheduledCount} notificações agendadas
         </Text>
       </View>
@@ -162,8 +181,8 @@ export const NotificationSettingsCard: React.FC = () => {
             styles.testButton,
             {
               backgroundColor: notificationsEnabled
-                ? theme.colors.primary + "15"
-                : theme.colors.gray3,
+                ? currentTheme.colors.primary + "15"
+                : currentTheme.colors.gray3,
             },
           ]}
           onPress={handleTestNotification}
@@ -174,8 +193,8 @@ export const NotificationSettingsCard: React.FC = () => {
             size={16}
             color={
               notificationsEnabled
-                ? theme.colors.primary
-                : theme.colors.textTertiary
+                ? currentTheme.colors.primary
+                : currentTheme.colors.textTertiary
             }
           />
           <Text
@@ -183,8 +202,8 @@ export const NotificationSettingsCard: React.FC = () => {
               styles.testButtonText,
               {
                 color: notificationsEnabled
-                  ? theme.colors.primary
-                  : theme.colors.textTertiary,
+                  ? currentTheme.colors.primary
+                  : currentTheme.colors.textTertiary,
               },
             ]}
           >
@@ -192,7 +211,9 @@ export const NotificationSettingsCard: React.FC = () => {
           </Text>
         </TouchableOpacity>
 
-        <Text style={[styles.helpText, { color: theme.colors.textTertiary }]}>
+        <Text
+          style={[styles.helpText, { color: currentTheme.colors.textTertiary }]}
+        >
           💡 Configurado especialmente para ADHD: notificações gentis, sem
           sobrecarga sensorial, com horários de silêncio automáticos.
         </Text>

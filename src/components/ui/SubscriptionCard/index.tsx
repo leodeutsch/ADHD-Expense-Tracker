@@ -6,11 +6,12 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import { Subscription } from "../../../types";
-import { theme } from "../../../utils/theme";
 import { GlassCard } from "../GlassCard";
 import { Icon } from "../Icon";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 interface SubscriptionCardProps {
   subscription: Subscription;
@@ -25,6 +26,8 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
 
@@ -59,29 +62,32 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
   const getStatusColor = () => {
     switch (subscription.status) {
       case "ACTIVE":
-        return theme.colors.success;
+        return currentTheme.colors.success;
       case "PAUSED":
-        return theme.colors.warning;
+        return currentTheme.colors.warning;
       case "CANCELLED":
-        return theme.colors.textTertiary;
+        return currentTheme.colors.textTertiary;
       case "EXPIRED":
-        return theme.colors.danger;
+        return currentTheme.colors.danger;
       default:
-        return theme.colors.textTertiary;
+        return currentTheme.colors.textTertiary;
     }
   };
 
   const getUrgencyStyle = () => {
     const daysUntil = getDaysUntilNext();
     if (daysUntil === "Hoje" || daysUntil === "Amanhã") {
-      return { color: theme.colors.danger, fontWeight: "700" as const };
+      return { color: currentTheme.colors.danger, fontWeight: "700" as const };
     }
     if (typeof daysUntil === "string" && daysUntil.includes("dias")) {
       const days = parseInt(daysUntil);
       if (days <= 3)
-        return { color: theme.colors.warning, fontWeight: "600" as const };
+        return {
+          color: currentTheme.colors.warning,
+          fontWeight: "600" as const,
+        };
     }
-    return { color: theme.colors.textSecondary };
+    return { color: currentTheme.colors.textSecondary };
   };
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -120,7 +126,10 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
                 />
                 <View style={styles.nameSection}>
                   <Text
-                    style={[styles.name, { color: theme.colors.textPrimary }]}
+                    style={[
+                      styles.name,
+                      { color: currentTheme.colors.textPrimary },
+                    ]}
                     numberOfLines={1}
                   >
                     {subscription.name}
@@ -129,7 +138,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
                     <Text
                       style={[
                         styles.description,
-                        { color: theme.colors.textSecondary },
+                        { color: currentTheme.colors.textSecondary },
                       ]}
                       numberOfLines={1}
                     >
@@ -148,13 +157,18 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
 
             {/* Price and billing */}
             <View style={styles.priceSection}>
-              <Text style={[styles.price, { color: theme.colors.textPrimary }]}>
+              <Text
+                style={[
+                  styles.price,
+                  { color: currentTheme.colors.textPrimary },
+                ]}
+              >
                 {formatCurrency(subscription.price, subscription.currency)}
               </Text>
               <Text
                 style={[
                   styles.billingCycle,
-                  { color: theme.colors.textSecondary },
+                  { color: currentTheme.colors.textSecondary },
                 ]}
               >
                 /{subscription.billingCycle.toLowerCase()}
@@ -167,12 +181,12 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
                 <Icon
                   name="calendar"
                   size={14}
-                  color={theme.colors.textTertiary}
+                  color={currentTheme.colors.textTertiary}
                 />
                 <Text
                   style={[
                     styles.chargeDate,
-                    { color: theme.colors.textSecondary },
+                    { color: currentTheme.colors.textSecondary },
                   ]}
                 >
                   {formatDate(subscription.nextChargeDate)}
@@ -187,7 +201,11 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
             <View style={styles.actions}>
               {onEdit && (
                 <TouchableOpacity style={styles.actionButton} onPress={onEdit}>
-                  <Icon name="edit" size={16} color={theme.colors.primary} />
+                  <Icon
+                    name="edit"
+                    size={16}
+                    color={currentTheme.colors.primary}
+                  />
                 </TouchableOpacity>
               )}
               {onDelete && (
@@ -195,13 +213,17 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
                   style={styles.actionButton}
                   onPress={onDelete}
                 >
-                  <Icon name="trash" size={16} color={theme.colors.danger} />
+                  <Icon
+                    name="trash"
+                    size={16}
+                    color={currentTheme.colors.danger}
+                  />
                 </TouchableOpacity>
               )}
               <Icon
                 name="chevron-right"
                 size={16}
-                color={theme.colors.textTertiary}
+                color={currentTheme.colors.textTertiary}
               />
             </View>
           </View>

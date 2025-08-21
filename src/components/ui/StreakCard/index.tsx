@@ -1,11 +1,13 @@
 import React from "react";
 import { Text, View } from "react-native";
+import { useStyles } from "../../../hooks/useStyles";
 import { useExpenseStore } from "../../../store/expenseStore";
 import { GlassCard } from "../GlassCard";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 export const StreakCard: React.FC = () => {
-  const { streakDays } = useExpenseStore();
+  const { stats } = useExpenseStore();
+  const styles = useStyles(createStyles);
 
   const getStreakEmoji = (days: number) => {
     if (days >= 30) return "🏆";
@@ -26,11 +28,13 @@ export const StreakCard: React.FC = () => {
   return (
     <GlassCard style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.emoji}>{getStreakEmoji(streakDays)}</Text>
-        <Text style={styles.streakNumber}>{streakDays}</Text>
+        <Text style={styles.emoji}>{getStreakEmoji(stats.streakDays)}</Text>
+        <Text style={styles.streakNumber}>{stats.streakDays}</Text>
         <Text style={styles.streakLabel}>dias consecutivos</Text>
       </View>
-      <Text style={styles.encouragement}>{getEncouragement(streakDays)}</Text>
+      <Text style={styles.encouragement}>
+        {getEncouragement(stats.streakDays)}
+      </Text>
     </GlassCard>
   );
 };

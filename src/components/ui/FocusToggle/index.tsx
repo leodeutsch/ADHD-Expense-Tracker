@@ -8,12 +8,15 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useFocus } from "../../../contexts/FocusContext";
-import { theme } from "../../../utils/theme";
+import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import { Icon } from "../Icon";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 export const FocusToggle: React.FC = () => {
   const { isFocusMode, focusTimer, toggleFocusMode } = useFocus();
+  const styles = useStyles(createStyles);
+  const currentTheme = useTheme();
 
   const animatedValue = useSharedValue(isFocusMode ? 1 : 0);
   const pulseValue = useSharedValue(1);
@@ -36,7 +39,7 @@ export const FocusToggle: React.FC = () => {
     const backgroundColor = interpolateColor(
       animatedValue.value,
       [0, 1],
-      [theme.colors.surface, theme.colors.secondary]
+      ["transparent", currentTheme.colors.secondary]
     );
 
     return {
@@ -76,7 +79,9 @@ export const FocusToggle: React.FC = () => {
             name={isFocusMode ? "eye-off" : "eye"}
             size={24}
             color={
-              isFocusMode ? theme.colors.white : theme.colors.textSecondary
+              isFocusMode
+                ? currentTheme.colors.white
+                : currentTheme.colors.textSecondary
             }
           />
         </Animated.View>
@@ -86,15 +91,15 @@ export const FocusToggle: React.FC = () => {
               styles.label,
               {
                 color: isFocusMode
-                  ? theme.colors.white
-                  : theme.colors.textSecondary,
+                  ? currentTheme.colors.white
+                  : currentTheme.colors.textSecondary,
               },
             ]}
           >
             {isFocusMode ? "Modo Foco" : "Ativar Foco"}
           </Text> */}
           {isFocusMode && (
-            <Text style={[styles.timer, { color: theme.colors.white }]}>
+            <Text style={[styles.timer, { color: currentTheme.colors.white }]}>
               {formatTime(focusTimer)}
             </Text>
           )}
