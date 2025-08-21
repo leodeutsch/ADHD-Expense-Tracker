@@ -2,13 +2,14 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
 import type { ColorValue } from "react-native";
-import { View, ViewStyle } from "react-native";
+import { Platform, View, ViewStyle } from "react-native";
+import { useStyles } from "../../../hooks/useStyles";
 import { theme } from "../../../utils/theme";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 interface GlassCardProps {
   children: React.ReactNode;
-  style?: ViewStyle;
+  style?: ViewStyle | any;
   intensity?: number;
   variant?: "light" | "medium" | "heavy";
   borderRadius?: number;
@@ -23,6 +24,8 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   borderRadius = theme.borderRadius.md,
   padding = theme.spacing.md,
 }) => {
+  const styles = useStyles(createStyles);
+
   const getBlurIntensity = () => {
     switch (variant) {
       case "light":
@@ -45,21 +48,27 @@ export const GlassCard: React.FC<GlassCardProps> = ({
     }
   };
 
+  const effectiveIntensity =
+    Platform.OS === "android" ? getBlurIntensity() / 2 : getBlurIntensity();
+  const tint = Platform.OS === "android" ? "default" : "light";
+
   return (
     <View style={[styles.container, { borderRadius }, style]}>
       <BlurView
-        intensity={getBlurIntensity()}
+        intensity={effectiveIntensity}
         style={[styles.blur, { borderRadius }]}
-        tint="light"
+        tint={tint}
+        pointerEvents="box-none"
       >
         <LinearGradient
           colors={getGradientColors()}
           style={[styles.gradient, { borderRadius, padding }]}
+          pointerEvents="box-none"
         >
           {children}
         </LinearGradient>
       </BlurView>
-      <View style={[styles.border, { borderRadius }]} />
+      <View style={[styles.border, { borderRadius }]} pointerEvents="none" />
     </View>
   );
 };

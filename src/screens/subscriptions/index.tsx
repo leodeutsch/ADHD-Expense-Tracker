@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import Animated, { FadeInLeft, FadeInUp } from "react-native-reanimated";
+import { AnimatedSection } from "../../components/ui/AnimatedScreen";
 import { GlassCard } from "../../components/ui/GlassCard";
 import { Icon } from "../../components/ui/Icon";
 import { SubscriptionCard } from "../../components/ui/SubscriptionCard";
@@ -181,7 +182,7 @@ export const SubscriptionsScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* Header */}
-          <Animated.View entering={FadeInUp.delay(100)} style={styles.header}>
+          <AnimatedSection style={styles.header}>
             <View style={styles.headerContent}>
               <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
                 Assinaturas
@@ -190,10 +191,10 @@ export const SubscriptionsScreen: React.FC = () => {
                 <Icon name="plus" size={24} color={theme.colors.white} />
               </TouchableOpacity>
             </View>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Summary */}
-          <Animated.View entering={FadeInUp.delay(200)} style={styles.section}>
+          <AnimatedSection style={styles.section} delay={200}>
             <GlassCard>
               <View style={styles.summaryContent}>
                 <View style={styles.summaryMain}>
@@ -274,13 +275,10 @@ export const SubscriptionsScreen: React.FC = () => {
                 </View>
               </View>
             </GlassCard>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Filters */}
-          <Animated.View
-            entering={FadeInLeft.delay(300)}
-            style={styles.section}
-          >
+          <AnimatedSection style={styles.section} delay={300}>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -291,13 +289,10 @@ export const SubscriptionsScreen: React.FC = () => {
               <FilterButton filterType="expiring" label="Vencendo" />
               <FilterButton filterType="paused" label="Pausadas" />
             </ScrollView>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Subscriptions List */}
-          <Animated.View
-            entering={FadeInLeft.delay(400)}
-            style={styles.section}
-          >
+          <AnimatedSection style={styles.section} delay={400}>
             {filteredSubscriptions.length > 0 ? (
               filteredSubscriptions.map((subscription, index) => (
                 <Animated.View
@@ -365,7 +360,7 @@ export const SubscriptionsScreen: React.FC = () => {
                 </GlassCard>
               </Animated.View>
             )}
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Bottom spacing for tab bar */}
           <View style={styles.bottomSpacing} />

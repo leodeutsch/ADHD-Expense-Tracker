@@ -4,7 +4,12 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  TouchableWithoutFeedback,
+  View,
+} from "react-native";
 import { Icon } from "../components/ui/Icon";
 import { RootStackParamList, TabParamList } from "../types";
 import { theme } from "../utils/theme";
@@ -13,6 +18,7 @@ import { theme } from "../utils/theme";
 import { BudgetScreen } from "../screens/budget/";
 import { DashboardScreen } from "../screens/dashboard/";
 import { InsightsScreen } from "../screens/insights/";
+import { SettingsScreen } from "../screens/settings";
 import { SubscriptionsScreen } from "../screens/subscriptions/";
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -22,6 +28,19 @@ const MainTabs = () => (
   <Tab.Navigator
     screenOptions={({ route }) => ({
       headerShown: false,
+      animationEnabled: true,
+      tabBarPressColor: "transparent",
+      tabBarPressOpacity: 1,
+      lazy: false,
+      unmountOnBlur: true,
+      tabBarButton: (props) => {
+        const { onPress } = props;
+        return (
+          <TouchableWithoutFeedback onPress={onPress}>
+            <View style={props.style}>{props.children}</View>
+          </TouchableWithoutFeedback>
+        );
+      },
       tabBarIcon: ({ focused, color, size }) => {
         let iconName: any;
 
@@ -41,25 +60,13 @@ const MainTabs = () => (
         }
 
         return (
-          <View
-            style={[
-              styles.iconContainer,
-              focused && styles.iconContainerActive,
-            ]}
-          >
+          <View style={[styles.iconContainer]}>
             <Icon
               name={iconName}
-              size={24}
+              size={focused ? 24 : 22}
               color={focused ? theme.colors.primary : color}
+              strokeWidth={focused ? 2 : 1.5}
             />
-            {focused && (
-              <View
-                style={[
-                  styles.activeIndicator,
-                  { backgroundColor: theme.colors.primary },
-                ]}
-              />
-            )}
           </View>
         );
       },
@@ -67,75 +74,57 @@ const MainTabs = () => (
       tabBarInactiveTintColor: theme.colors.textTertiary,
       tabBarStyle: {
         position: "absolute",
-        backgroundColor:
-          Platform.OS === "ios"
-            ? "rgba(255,255,255,0.1)"
-            : theme.colors.background,
+        bottom: 24,
+        left: 0,
+        right: 0,
+        backgroundColor: "transparent",
         borderTopWidth: 0,
-        elevation: Platform.OS === "android" ? 8 : 0,
-        shadowColor: theme.shadows.lg.shadowColor,
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8,
-        height: Platform.OS === "ios" ? 77 : 66,
-        paddingBottom: Platform.OS === "ios" ? 28 : 12,
-        paddingTop: 4,
-        paddingHorizontal: 16,
-        borderRadius: Platform.OS === "android" ? 40 : 0,
-        marginHorizontal: Platform.OS === "android" ? 16 : 0,
-        marginBottom: Platform.OS === "android" ? 40 : 0,
+        elevation: 0,
+        shadowOpacity: 0,
+        height: Platform.OS === "ios" ? 90 : 80,
+        paddingBottom: Platform.OS === "ios" ? 28 : 16,
+        paddingTop: 8,
+        paddingHorizontal: 20,
       },
       tabBarBackground: () => (
-        <View style={StyleSheet.absoluteFill}>
-          <LinearGradient
-            colors={[
-              "rgba(255,255,255,0.1)",
-              "rgba(255,255,255,0.4)",
-              "rgba(255,255,255,0.7)",
-              "rgba(255,255,255,0.9)",
-              "rgba(255,255,255,1.5)",
-            ]}
-            locations={[0, 0.5, 1]}
-            style={[
-              {
-                borderTopLeftRadius: 16,
-                borderTopRightRadius: 16,
-                marginHorizontal: -18,
-                height: Platform.OS === "ios" ? 110 : 100,
-                bottom: Platform.OS === "ios" ? -20 : -10,
-              },
-            ]}
-          />
-
-          {Platform.OS === "ios" ? (
-            <BlurView
-              intensity={80}
-              tint="systemMaterial"
-              style={StyleSheet.absoluteFill}
-            />
-          ) : (
-            <View
-              style={[
-                StyleSheet.absoluteFill,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderTopLeftRadius: 16,
-                  borderTopRightRadius: 16,
-                },
+        <View style={styles.tabBarBackground}>
+          {/* Glassmorphism Background */}
+          <View style={styles.glassContainer}>
+            <LinearGradient
+              colors={[
+                "rgba(255, 255, 255, 0.3)",
+                "rgba(255, 255, 255, 0.2)",
+                "rgba(255, 255, 255, 0.1)",
               ]}
+              style={styles.gradientOverlay}
             />
-          )}
+
+            {Platform.OS === "ios" ? (
+              <BlurView
+                intensity={45}
+                tint="light"
+                style={styles.blurOverlay}
+              />
+            ) : (
+              <View style={styles.androidBackground} />
+            )}
+
+            {/* Border e Shadow */}
+            <View style={styles.borderOverlay} />
+          </View>
         </View>
       ),
       tabBarLabelStyle: {
         fontSize: 10,
-        fontWeight: "500",
-        marginTop: 2,
+        fontWeight: "600",
+        marginTop: 4,
+        zIndex: 10,
       },
       tabBarItemStyle: {
-        paddingVertical: 4,
+        paddingVertical: 2,
         borderRadius: 12,
-        marginHorizontal: 2,
+        marginHorizontal: 4,
+        zIndex: 10,
       },
       tabBarHideOnKeyboard: true,
     })}
@@ -148,7 +137,7 @@ const MainTabs = () => (
     <Tab.Screen
       name="Subscriptions"
       component={SubscriptionsScreen}
-      options={{ tabBarLabel: "Subscriptions" }}
+      options={{ tabBarLabel: "Assinaturas" }}
     />
     <Tab.Screen
       name="Insights"
@@ -158,7 +147,7 @@ const MainTabs = () => (
     <Tab.Screen
       name="Budget"
       component={BudgetScreen}
-      options={{ tabBarLabel: "Budget" }}
+      options={{ tabBarLabel: "Orçamento" }}
     />
   </Tab.Navigator>
 );
@@ -167,38 +156,87 @@ const styles = StyleSheet.create({
   iconContainer: {
     alignItems: "center",
     justifyContent: "center",
-    width: 40,
-    height: 32,
-    borderRadius: 16,
+    width: 44,
+    height: 36,
+    borderRadius: 56,
+    zIndex: 10,
   },
-  iconContainerActive: {
-    // backgroundColor:
-    //   Platform.OS === "ios"
-    //     ? "rgba(255,255,255,0.15)"
-    //     : theme.colors.glassBackground,
-    // borderWidth: Platform.OS === "ios" ? 0.5 : 0,
-    // borderColor: "rgba(255,255,255,0.2)",
-    // shadowColor: Platform.OS === "ios" ? "#000" : "transparent",
-    // shadowOffset: { width: 0, height: 1 },
-    // shadowOpacity: 0.05,
-    // shadowRadius: 2,
-    // elevation: Platform.OS === "android" ? 2 : 0,
-  },
-  activeIndicator: {
+
+  tabBarBackground: {
     position: "absolute",
-    bottom: -8,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    opacity: Platform.OS === "ios" ? 1 : 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: Platform.OS === "ios" ? 90 : 80,
+    backgroundColor: "transparent",
+  },
+  glassContainer: {
+    flex: 1,
+    borderRadius: 40,
+    marginHorizontal: "auto",
+    width: "96%",
+    overflow: "hidden",
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: "rgba(255, 255, 255, 0.4)",
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+
+    ...(Platform.OS === "ios" && {
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: -2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+    }),
+
+    ...(Platform.OS === "android" && {
+      elevation: 8,
+    }),
+  },
+  gradientOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  blurOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "transparent",
+  },
+  androidBackground: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+  },
+  borderOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: "rgba(255, 255, 255, 0.5)",
   },
 });
 
 export const AppNavigator: React.FC = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          animationTypeForReplace: "push",
+        }}
+        initialRouteName="MainTabs"
+      >
         <Stack.Screen name="MainTabs" component={MainTabs} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

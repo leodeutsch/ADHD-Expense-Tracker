@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Animated, { FadeInLeft, FadeInUp } from "react-native-reanimated";
+import { AnimatedSection } from "../../components/ui/AnimatedScreen";
 import { CategoryChart } from "../../components/ui/CategoryChart";
 import { ChartCard } from "../../components/ui/ChartCard";
 import { GlassCard } from "../../components/ui/GlassCard";
@@ -212,7 +212,7 @@ export const InsightsScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* Header */}
-          <Animated.View entering={FadeInUp.delay(100)} style={styles.header}>
+          <AnimatedSection delay={50} style={styles.header}>
             <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
               Insights
             </Text>
@@ -221,10 +221,10 @@ export const InsightsScreen: React.FC = () => {
             >
               Análise dos seus gastos e tendências
             </Text>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Key Metrics */}
-          <Animated.View entering={FadeInUp.delay(200)} style={styles.section}>
+          <AnimatedSection delay={150} style={styles.section}>
             <View style={styles.metricsGrid}>
               <StatusCard
                 title="Média Mensal"
@@ -248,13 +248,10 @@ export const InsightsScreen: React.FC = () => {
                 subtitle="Em relação à média"
               />
             </View>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Trend Chart */}
-          <Animated.View
-            entering={FadeInLeft.delay(300)}
-            style={styles.section}
-          >
+          <AnimatedSection delay={250} style={styles.section}>
             <ChartCard
               title="Tendência de Gastos"
               subtitle="Evolução dos gastos mensais"
@@ -267,15 +264,12 @@ export const InsightsScreen: React.FC = () => {
               </View>
               <TrendChart data={trendData} color={theme.colors.info} />
             </ChartCard>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Category Breakdown */}
           {dashboardData?.categoryBreakdown &&
             dashboardData.categoryBreakdown.length > 0 && (
-              <Animated.View
-                entering={FadeInLeft.delay(400)}
-                style={styles.section}
-              >
+              <AnimatedSection delay={350} style={styles.section}>
                 <ChartCard
                   title="Gastos por Categoria"
                   subtitle="Distribuição dos seus gastos"
@@ -283,14 +277,11 @@ export const InsightsScreen: React.FC = () => {
                 >
                   <CategoryChart data={dashboardData.categoryBreakdown} />
                 </ChartCard>
-              </Animated.View>
+              </AnimatedSection>
             )}
 
           {/* Insights & Tips */}
-          <Animated.View
-            entering={FadeInLeft.delay(500)}
-            style={styles.section}
-          >
+          <AnimatedSection delay={450} style={styles.section}>
             <View style={styles.sectionHeader}>
               <Icon name="lightbulb" size={20} color={theme.colors.secondary} />
               <Text
@@ -304,10 +295,7 @@ export const InsightsScreen: React.FC = () => {
             </View>
 
             {insights.map((insight, index) => (
-              <Animated.View
-                key={index}
-                entering={FadeInLeft.delay(600 + index * 100)}
-              >
+              <AnimatedSection key={`insight-${index}`} delay={550 + index * 100}>
                 <InsightCard
                   title={insight.title}
                   description={insight.description}
@@ -317,15 +305,12 @@ export const InsightsScreen: React.FC = () => {
                     Alert.alert(insight.title, insight.description)
                   }
                 />
-              </Animated.View>
+              </AnimatedSection>
             ))}
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Quick Actions */}
-          <Animated.View
-            entering={FadeInLeft.delay(700)}
-            style={styles.section}
-          >
+          <AnimatedSection delay={650} style={styles.section}>
             <GlassCard>
               <View style={styles.sectionHeader}>
                 <Icon name="zap" size={20} color={theme.colors.primary} />
@@ -383,11 +368,11 @@ export const InsightsScreen: React.FC = () => {
                 </TouchableOpacity>
               </View>
             </GlassCard>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Empty State */}
           {!dashboardData?.totalActiveSubscriptions && (
-            <Animated.View entering={FadeInUp.delay(400)}>
+            <AnimatedSection delay={350}>
               <GlassCard>
                 <View style={styles.emptyContent}>
                   <Icon
@@ -413,7 +398,7 @@ export const InsightsScreen: React.FC = () => {
                   </Text>
                 </View>
               </GlassCard>
-            </Animated.View>
+            </AnimatedSection>
           )}
 
           {/* Bottom spacing for tab bar */}

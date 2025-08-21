@@ -1,59 +1,59 @@
 export const theme = {
   colors: {
-    // Primary colors (iOS-like)
-    primary: "#007AFF",
-    primaryLight: "#5AC8FA",
-    primaryDark: "#0051D5",
+    // Primary colors (calm blue for TDAH - soothing, focus-enhancing)
+    primary: "#4A90E2",
+    primaryLight: "#7FB8F0",
+    primaryDark: "#2E6BB8",
 
-    // Secondary colors
-    secondary: "#34C759",
-    secondaryLight: "#64D68A",
-    secondaryDark: "#248A3D",
+    // Secondary colors (soft green for motivation without stimulation)
+    secondary: "#2ECC71",
+    secondaryLight: "#5ED99C",
+    secondaryDark: "#27A35C",
 
-    // Status colors (high contrast for ADHD)
-    success: "#34C759",
-    warning: "#FF9500",
-    danger: "#FF3B30",
-    info: "#5AC8FA",
+    // Status colors (muted for low overwhelm, high contrast)
+    success: "#2ECC71", // Soft green
+    warning: "#F5A623", // Muted orange (less alarming than bright yellow)
+    danger: "#E74C3C", // Soft red (avoid overstimulating bright)
+    info: "#3498DB", // Calm blue
 
-    // Neutral colors (iOS System)
+    // Neutral colors (warm grays for comfort, iOS-inspired)
     white: "#FFFFFF",
     black: "#000000",
-    gray1: "#F2F2F7", // iOS systemGray6
-    gray2: "#E5E5EA", // iOS systemGray5
-    gray3: "#D1D1D6", // iOS systemGray4
-    gray4: "#C7C7CC", // iOS systemGray3
-    gray5: "#AEAEB2", // iOS systemGray2
-    gray6: "#8E8E93", // iOS systemGray
+    gray1: "#F4F6F8", // Warmer light gray
+    gray2: "#E0E4E8",
+    gray3: "#CBD3DB",
+    gray4: "#B4BDC6",
+    gray5: "#9AA5B1",
+    gray6: "#7F8C9A", // Slightly warmer tone
 
-    // Background colors
-    background: "#F2F2F7",
+    // Background colors (neutral, non-distracting)
+    background: "#F4F6F8",
     backgroundSecondary: "#FFFFFF",
-    backgroundTertiary: "#F2F2F7",
-    surface: "rgba(255, 255, 255, 0.08)",
+    backgroundTertiary: "#F4F6F8",
+    surface: "rgba(255, 255, 255, 0.1)", // Softer opacity
 
-    // Glass/Blur backgrounds
-    glassBackground: "rgba(255, 255, 255, 0.8)",
-    glassBorder: "rgba(255, 255, 255, 0.2)",
-    darkGlass: "rgba(0, 0, 0, 0.1)",
+    // Glass/Blur backgrounds (subtle for reduced visual noise)
+    glassBackground: "rgba(255, 255, 255, 0.7)",
+    glassBorder: "rgba(255, 255, 255, 0.15)",
+    darkGlass: "rgba(0, 0, 0, 0.05)", // Lighter for calm
 
-    // Text colors
-    textPrimary: "#000000",
-    textSecondary: "#3C3C43",
-    textTertiary: "#8E8E93",
-    textQuaternary: "#C7C7CC",
+    // Text colors (high contrast, dark on light for readability)
+    textPrimary: "#2C3E50", // Deep blue-gray for focus
+    textSecondary: "#5D6D7E",
+    textTertiary: "#95A5A6",
+    textQuaternary: "#BDC3C7",
 
-    // Category colors (vibrant and distinctive)
+    // Category colors (pastel, distinctive but calming - TDAH: easy categorization without overwhelm)
     categoryColors: {
-      entertainment: "#FF6B6B", // Red
-      music: "#FF8E53", // Orange
-      gaming: "#4ECDC4", // Teal
-      fitness: "#45B7D1", // Blue
-      transport: "#96CEB4", // Green
-      food: "#FFEAA7", // Yellow
-      education: "#DDA0DD", // Purple
-      productivity: "#98D8C8", // Mint
-      other: "#8E8E93", // Gray
+      entertainment: "#FFB6C1", // Soft pink
+      music: "#FFDAB9", // Peach
+      gaming: "#AED6F1", // Light blue
+      fitness: "#98FB98", // Pale green
+      transport: "#B0E0E6", // Powder blue
+      food: "#FFFACD", // Lemon chiffon
+      education: "#DDA0DD", // Plum (muted purple)
+      productivity: "#B2DFDB", // Soft teal
+      other: "#D3D3D3", // Light gray
     },
   },
 
@@ -75,61 +75,61 @@ export const theme = {
   },
 
   typography: {
-    // iOS-like typography
+    // iOS-like, but with slightly larger defaults for TDAH readability
     largeTitle: {
-      fontSize: 34,
+      fontSize: 36, // +2 for clarity
       fontWeight: "700" as const,
-      lineHeight: 41,
+      lineHeight: 43,
     },
     title1: {
-      fontSize: 28,
+      fontSize: 30,
       fontWeight: "700" as const,
-      lineHeight: 34,
+      lineHeight: 36,
     },
     title2: {
-      fontSize: 22,
+      fontSize: 24,
       fontWeight: "700" as const,
-      lineHeight: 28,
+      lineHeight: 30,
     },
     title3: {
-      fontSize: 20,
+      fontSize: 21,
       fontWeight: "600" as const,
-      lineHeight: 25,
+      lineHeight: 26,
     },
     headline: {
-      fontSize: 17,
+      fontSize: 18,
       fontWeight: "600" as const,
-      lineHeight: 22,
+      lineHeight: 23,
     },
     body: {
+      fontSize: 18,
+      fontWeight: "400" as const,
+      lineHeight: 23,
+    },
+    callout: {
       fontSize: 17,
       fontWeight: "400" as const,
       lineHeight: 22,
     },
-    callout: {
+    subhead: {
       fontSize: 16,
       fontWeight: "400" as const,
       lineHeight: 21,
     },
-    subhead: {
-      fontSize: 15,
-      fontWeight: "400" as const,
-      lineHeight: 20,
-    },
     footnote: {
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: "400" as const,
-      lineHeight: 18,
+      lineHeight: 19,
     },
     caption1: {
-      fontSize: 12,
+      fontSize: 13,
       fontWeight: "400" as const,
-      lineHeight: 16,
+      lineHeight: 17,
     },
     caption2: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: "400" as const,
-      lineHeight: 13,
+      lineHeight: 15,
     },
   },
 
@@ -144,25 +144,25 @@ export const theme = {
     md: {
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08, // Softer for calm
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    lg: {
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 3 },
       shadowOpacity: 0.1,
       shadowRadius: 8,
       elevation: 3,
     },
-    lg: {
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.15,
-      shadowRadius: 12,
-      elevation: 5,
-    },
   },
 
   blur: {
-    light: "rgba(255, 255, 255, 0.8)",
-    medium: "rgba(255, 255, 255, 0.6)",
-    heavy: "rgba(255, 255, 255, 0.4)",
+    light: "rgba(255, 255, 255, 0.75)", // Slightly softer
+    medium: "rgba(255, 255, 255, 0.55)",
+    heavy: "rgba(255, 255, 255, 0.35)",
   },
-} as const;
+};
 
 export type Theme = typeof theme;
 export type ColorName = keyof typeof theme.colors;

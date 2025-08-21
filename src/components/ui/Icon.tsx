@@ -5,6 +5,7 @@ import {
   BarChart3,
   Bell,
   Brain,
+  Bug,
   Calendar,
   CheckCircle,
   ChevronLeft,
@@ -13,22 +14,31 @@ import {
   CreditCard,
   DollarSign,
   Edit3,
+  EllipsisVertical,
   Eye,
   EyeOff,
   Filter,
+  FlaskConical,
+  Info,
   LayoutDashboard,
   Lightbulb,
+  Lock,
   LucideIcon,
   MoreHorizontal,
+  Palette,
   PieChart,
   PiggyBank,
   Plus,
+  RefreshCw,
   Repeat,
   Search,
   Settings,
   Target,
   Trash2,
   TrendingUp,
+  Trophy,
+  Type,
+  Upload,
   Wallet,
   XCircle,
   Zap,
@@ -40,6 +50,7 @@ export interface IconProps {
   size?: number;
   color?: string;
   style?: any;
+  strokeWidth?: number;
 }
 
 export type IconName =
@@ -81,7 +92,18 @@ export type IconName =
   // Other icons
   | "repeat"
   | "bar-chart-3"
-  | "target";
+  | "target"
+  | "ellipsis"
+  | "bug"
+  | "flask"
+  | "lock"
+  | "palette"
+  | "refresh-cw"
+  | "type"
+  | "upload"
+  | "trophy"
+  | "info"
+  | "file-text";
 
 const iconMap: Record<IconName, LucideIcon> = {
   // Navigation
@@ -123,6 +145,17 @@ const iconMap: Record<IconName, LucideIcon> = {
   repeat: Repeat,
   "bar-chart-3": BarChart3,
   target: Target,
+  ellipsis: EllipsisVertical,
+  bug: Bug,
+  flask: FlaskConical,
+  lock: Lock,
+  palette: Palette,
+  "refresh-cw": RefreshCw,
+  type: Type,
+  upload: Upload,
+  trophy: Trophy,
+  info: Info,
+  "file-text": Type, // Using Type icon for file-text
 };
 
 export const Icon: React.FC<IconProps> = ({
@@ -130,6 +163,7 @@ export const Icon: React.FC<IconProps> = ({
   size = 24,
   color = "#000",
   style,
+  strokeWidth = 2,
 }) => {
   const IconComponent = iconMap[name];
 
@@ -138,7 +172,12 @@ export const Icon: React.FC<IconProps> = ({
     return <AlertCircle size={size} color={color} style={style} />;
   }
 
-  return <IconComponent size={size} color={color} style={style} />;
+  return (
+    <IconComponent
+      size={size}
+      color={color}
+      style={style}
+      strokeWidth={strokeWidth}
+    />
+  );
 };
-
-export default Icon;

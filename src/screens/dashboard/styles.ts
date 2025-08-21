@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
-    paddingBlock: theme.spacing.xl,
+    paddingTop: theme.spacing.xl,
   },
   scrollView: {
     flex: 1,
@@ -22,9 +22,19 @@ export const styles = StyleSheet.create({
   greeting: {
     ...theme.typography.largeTitle,
     marginBottom: theme.spacing.xs,
+    flex: 1,
+  },
+  settingsButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    marginLeft: theme.spacing.sm,
   },
   subtitle: {
-    ...theme.typography.body,
+    ...theme.typography.subhead,
   },
   section: {
     marginBottom: theme.spacing.lg,
