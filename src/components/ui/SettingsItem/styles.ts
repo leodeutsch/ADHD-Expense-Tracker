@@ -1,16 +1,17 @@
 import { StyleSheet } from "react-native";
+import { Theme } from "../../../utils/theme";
 
-export const styles = (colors: any) =>
+export const styles = (currentTheme: Theme) =>
   StyleSheet.create({
     container: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       paddingVertical: 16,
-      paddingHorizontal: 20,
-      backgroundColor: colors.surface,
+      paddingHorizontal: 4,
+      backgroundColor: currentTheme.colors.surface,
       borderBottomWidth: 1,
-      borderBottomColor: colors.border,
+      borderBottomColor: currentTheme.colors.glassBorder,
     },
     disabled: {
       opacity: 0.5,
@@ -19,12 +20,11 @@ export const styles = (colors: any) =>
       flexDirection: "row",
       alignItems: "center",
       flex: 1,
+      marginLeft: -8,
     },
     iconContainer: {
       width: 32,
       height: 32,
-      borderRadius: 8,
-      backgroundColor: colors.background,
       alignItems: "center",
       justifyContent: "center",
       marginRight: 12,
@@ -35,12 +35,13 @@ export const styles = (colors: any) =>
     title: {
       fontSize: 16,
       fontWeight: "500",
-      color: colors.text,
+      color: currentTheme.colors.info,
       marginBottom: 2,
     },
     subtitle: {
       fontSize: 14,
-      color: colors.textSecondary,
+      color: currentTheme.colors.textSecondary,
+      paddingRight: 16,
     },
     rightContent: {
       flexDirection: "row",
@@ -49,7 +50,7 @@ export const styles = (colors: any) =>
     },
     valueText: {
       fontSize: 14,
-      color: colors.textSecondary,
+      color: currentTheme.colors.textSecondary,
       marginRight: 4,
     },
   });

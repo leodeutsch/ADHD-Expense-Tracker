@@ -237,28 +237,12 @@ export const SettingsScreen: React.FC = () => {
             <GlassCard>
               <SettingsItem
                 title="Versão do App"
-                subtitle="Informações sobre a versão atual"
                 icon="info"
                 type="navigation"
                 value="1.0.0"
                 onPress={() => {}}
-                showChevron={true}
-              />
-              <SettingsItem
-                title="Política de Privacidade"
-                subtitle="Como protegemos seus dados"
-                icon="lock"
-                type="navigation"
-                onPress={() => {}}
-                showChevron={true}
-              />
-              <SettingsItem
-                title="Termos de Uso"
-                subtitle="Condições de uso do aplicativo"
-                icon="file-text"
-                type="navigation"
-                onPress={() => {}}
-                showChevron={true}
+                showChevron={false}
+                disabled={true}
               />
             </GlassCard>
           </AnimatedSection>

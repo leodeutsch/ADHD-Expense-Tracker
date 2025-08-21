@@ -38,9 +38,9 @@ export const createStyles = (currentTheme: Theme) =>
     },
     sectionTitle: {
       marginBottom: currentTheme.spacing.md,
-      color: currentTheme.colors.textPrimary,
       fontSize: currentTheme.typography.title2.fontSize,
       fontWeight: currentTheme.typography.title2.fontWeight,
+      color: currentTheme.colors.textPrimary,
     },
     bottomSheetContent: {
       padding: currentTheme.spacing.md,

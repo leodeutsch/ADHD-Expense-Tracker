@@ -1,6 +1,8 @@
 import React from "react";
-import { Switch, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
+// import { Switch } from "react-native-paper";
 import { useTheme } from "../../../hooks/useTheme";
+import { CustomSwitch } from "../CustomSwitch";
 import { Icon, IconName } from "../Icon";
 import { styles } from "./styles";
 
@@ -27,7 +29,7 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({
   showChevron = true,
   disabled = false,
 }) => {
-  const { colors } = useTheme();
+  const currentTheme = useTheme();
 
   const handlePress = () => {
     if (disabled) return;
@@ -38,7 +40,7 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({
     }
   };
 
-  const dynamicStyles = styles(colors);
+  const dynamicStyles = styles(currentTheme);
 
   return (
     <TouchableOpacity
@@ -49,7 +51,7 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({
     >
       <View style={dynamicStyles.leftContent}>
         <View style={dynamicStyles.iconContainer}>
-          <Icon name={icon} size={20} color={colors.primary} />
+          <Icon name={icon} size={20} color={currentTheme.colors.primary} />
         </View>
         <View style={dynamicStyles.textContainer}>
           <Text style={dynamicStyles.title}>{title}</Text>
@@ -59,11 +61,12 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({
 
       <View style={dynamicStyles.rightContent}>
         {type === "toggle" && (
-          <Switch
+          <CustomSwitch
             value={value as boolean}
             onValueChange={onToggle}
-            trackColor={{ false: colors.glassBorder, true: colors.primary }}
-            thumbColor={colors.surface}
+            trackWidth={52}
+            trackHeight={28}
+            thumbSize={20}
             disabled={disabled}
           />
         )}
@@ -71,7 +74,11 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({
           <Text style={dynamicStyles.valueText}>{value}</Text>
         )}
         {showChevron && type !== "toggle" && (
-          <Icon name="chevron-right" size={16} color={colors.textSecondary} />
+          <Icon
+            name="chevron-right"
+            size={16}
+            color={currentTheme.colors.textSecondary}
+          />
         )}
       </View>
     </TouchableOpacity>
