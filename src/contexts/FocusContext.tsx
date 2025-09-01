@@ -1,88 +1,115 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { useSettingsStore } from "../store/settingsStore";
 
 interface FocusContextType {
   isFocusMode: boolean;
   focusTimer: number;
-  toggleFocusMode: () => Promise<void>;
-  resetFocusTimer: () => void;
+  totalFocusTime: number;
+  toggleFocusMode: () => void;
+  startFocusSession: () => void;
+  stopFocusSession: () => void;
+  isSessionComplete: boolean;
 }
 
 const FocusContext = createContext<FocusContextType | undefined>(undefined);
 
+const FOCUS_DURATION = 25 * 60; // 25 minutos em segundos
+
 export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const { isFocusAvailable } = useSettingsStore();
   const [isFocusMode, setIsFocusMode] = useState(false);
-  const [focusTimer, setFocusTimer] = useState(0);
+  const [focusTimer, setFocusTimer] = useState(FOCUS_DURATION); // Inicia com 25 minutos
+  const [isSessionComplete, setIsSessionComplete] = useState(false);
 
+  // Desativa o modo foco automaticamente quando isFocusAvailable se torna false
   useEffect(() => {
-    loadFocusState();
-  }, []);
+    if (!isFocusAvailable && isFocusMode) {
+      setIsFocusMode(false);
+      setFocusTimer(FOCUS_DURATION);
+      setIsSessionComplete(false);
+    }
+  }, [isFocusAvailable, isFocusMode]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
 
-    if (isFocusMode && focusTimer > 0) {
+    if (isFocusMode && isFocusAvailable && focusTimer > 0) {
       interval = setInterval(() => {
         setFocusTimer((prev) => {
-          if (prev <= 1) {
+          const newTime = prev - 1;
+
+          // Se chegou a zero, finaliza a sessão
+          if (newTime <= 0) {
             setIsFocusMode(false);
+            setIsSessionComplete(true);
+            // Reset para próxima sessão após um delay
+            setTimeout(() => {
+              setFocusTimer(FOCUS_DURATION);
+              setIsSessionComplete(false);
+            }, 3000); // 3 segundos para mostrar feedback
             return 0;
           }
-          return prev - 1;
+
+          return newTime;
         });
       }, 1000);
     }
 
-    return () => clearInterval(interval);
-  }, [isFocusMode, focusTimer]);
-
-  const loadFocusState = async () => {
-    try {
-      const saved = await AsyncStorage.getItem("@focus_mode");
-      if (saved) {
-        const { isFocus, timer } = JSON.parse(saved);
-        setIsFocusMode(isFocus);
-        setFocusTimer(timer);
+    return () => {
+      if (interval) {
+        clearInterval(interval);
       }
-    } catch (error) {
-      console.error("Error loading focus state:", error);
+    };
+  }, [isFocusMode, isFocusAvailable, focusTimer]);
+
+  const toggleFocusMode = useCallback(() => {
+    if (!isFocusAvailable) return;
+
+    if (isFocusMode) {
+      // Para a sessão e reseta o timer
+      setIsFocusMode(false);
+      setFocusTimer(FOCUS_DURATION);
+      setIsSessionComplete(false);
+    } else {
+      // Inicia nova sessão
+      setIsFocusMode(true);
+      setFocusTimer(FOCUS_DURATION);
+      setIsSessionComplete(false);
     }
-  };
+  }, [isFocusMode, isFocusAvailable]);
 
-  const saveFocusState = async (isFocus: boolean, timer: number) => {
-    try {
-      await AsyncStorage.setItem(
-        "@focus_mode",
-        JSON.stringify({ isFocus, timer })
-      );
-    } catch (error) {
-      console.error("Error saving focus state:", error);
-    }
-  };
+  const startFocusSession = useCallback(() => {
+    if (!isFocusAvailable) return;
 
-  const toggleFocusMode = async () => {
-    const newState = !isFocusMode;
-    const newTimer = newState ? 25 * 60 : 0; // 25 minutos Pomodoro
+    setIsFocusMode(true);
+    setFocusTimer(FOCUS_DURATION);
+    setIsSessionComplete(false);
+  }, [isFocusAvailable]);
 
-    setIsFocusMode(newState);
-    setFocusTimer(newTimer);
-
-    await saveFocusState(newState, newTimer);
-  };
-
-  const resetFocusTimer = () => {
-    setFocusTimer(25 * 60);
-  };
+  const stopFocusSession = useCallback(() => {
+    setIsFocusMode(false);
+    setFocusTimer(FOCUS_DURATION);
+    setIsSessionComplete(false);
+  }, []);
 
   return (
     <FocusContext.Provider
       value={{
         isFocusMode,
         focusTimer,
+        totalFocusTime: FOCUS_DURATION,
         toggleFocusMode,
-        resetFocusTimer,
+        startFocusSession,
+        stopFocusSession,
+        isSessionComplete,
       }}
     >
       {children}
@@ -90,9 +117,9 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 };
 
-export const useFocus = (): FocusContextType => {
+export const useFocus = () => {
   const context = useContext(FocusContext);
-  if (!context) {
+  if (context === undefined) {
     throw new Error("useFocus must be used within a FocusProvider");
   }
   return context;

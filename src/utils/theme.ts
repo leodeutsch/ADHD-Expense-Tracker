@@ -36,6 +36,7 @@ export const theme = {
     glassBackground: "rgba(255, 255, 255, 0.7)",
     glassBorder: "rgba(255, 255, 255, 0.15)",
     darkGlass: "rgba(0, 0, 0, 0.05)", // Lighter for calm
+    lightGlass: "rgba(255, 255, 255, 0.05)", // Lighter for calm
 
     // Text colors (high contrast, dark on light for readability)
     textPrimary: "#2C3E50", // Deep blue-gray for focus
@@ -161,6 +162,11 @@ export const theme = {
     light: "rgba(255, 255, 255, 0.75)", // Slightly softer
     medium: "rgba(255, 255, 255, 0.55)",
     heavy: "rgba(255, 255, 255, 0.35)",
+  },
+
+  settings: {
+    reducedMotion: false,
+    useGlassmorphism: true,
   },
 };
 

@@ -1,17 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { Alert, Switch, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Text, TouchableOpacity, View } from "react-native";
 import { useStyles } from "../../../hooks/useStyles";
 import { useTheme } from "../../../hooks/useTheme";
+import { useTranslation } from "../../../hooks/useTranslation";
 import {
   notificationService,
   NotificationSettings,
 } from "../../../services/NotificationService";
 import { useSubscriptionStore } from "../../../store/subscriptionStore";
+import { CustomSwitch } from "../CustomSwitch";
 import { GlassCard } from "../GlassCard";
 import { Icon } from "../Icon";
 import { createStyles } from "./styles";
 
 export const NotificationSettingsCard: React.FC = () => {
+  const { t } = useTranslation();
   const currentTheme = useTheme();
   const styles = useStyles(createStyles);
   const { notificationsEnabled, toggleNotifications, testNotification } =
@@ -36,7 +39,7 @@ export const NotificationSettingsCard: React.FC = () => {
       await loadScheduledCount();
     } catch (error) {
       Alert.alert(
-        "Erro",
+        t("common.error"),
         "Não foi possível alterar as configurações de notificação"
       );
     }
@@ -111,17 +114,11 @@ export const NotificationSettingsCard: React.FC = () => {
           )}
         </View>
       </View>
-      <Switch
+      <CustomSwitch
         value={value}
+        style={{ transform: [{ scale: 0.75 }] }}
         onValueChange={onToggle}
         disabled={disabled}
-        trackColor={{
-          false: currentTheme.colors.gray4,
-          true: currentTheme.colors.primary + "50",
-        }}
-        thumbColor={
-          value ? currentTheme.colors.primary : currentTheme.colors.gray5
-        }
       />
     </View>
   );
@@ -134,7 +131,7 @@ export const NotificationSettingsCard: React.FC = () => {
           <Text
             style={[styles.title, { color: currentTheme.colors.textPrimary }]}
           >
-            Notificações
+            {t("notifications.title")}
           </Text>
         </View>
         <Text
@@ -143,22 +140,24 @@ export const NotificationSettingsCard: React.FC = () => {
             { color: currentTheme.colors.textSecondary },
           ]}
         >
-          {scheduledCount} notificações agendadas
+          {t("notifications.scheduledNotifications", {
+            amount: scheduledCount,
+          })}
         </Text>
       </View>
 
       <View style={styles.content}>
         <SettingRow
-          title="Notificações Ativas"
-          subtitle="Receber lembretes sobre assinaturas"
+          title={t("notifications.activeNotifications")}
+          subtitle={t("notifications.receiveReminders")}
           icon="bell"
           value={notificationsEnabled}
           onToggle={handleToggleNotifications}
         />
 
         <SettingRow
-          title="Som Suave"
-          subtitle="Som discreto para ADHD (recomendado: desabilitado)"
+          title={t("notifications.smoothSounds")}
+          subtitle={t("notifications.smoothSoundsDescription")}
           icon="activity"
           value={settings.soundEnabled}
           onToggle={handleToggleSound}
@@ -166,8 +165,8 @@ export const NotificationSettingsCard: React.FC = () => {
         />
 
         <SettingRow
-          title="Vibração"
-          subtitle="Feedback tátil gentil"
+          title={t("notifications.vibration")}
+          subtitle={t("notifications.vibrationDescription")}
           icon="zap"
           value={settings.vibrationEnabled}
           onToggle={handleToggleVibration}
@@ -207,15 +206,14 @@ export const NotificationSettingsCard: React.FC = () => {
               },
             ]}
           >
-            Testar Notificação
+            {t("notifications.testNotification")}
           </Text>
         </TouchableOpacity>
 
         <Text
           style={[styles.helpText, { color: currentTheme.colors.textTertiary }]}
         >
-          💡 Configurado especialmente para ADHD: notificações gentis, sem
-          sobrecarga sensorial, com horários de silêncio automáticos.
+          {t("notifications.description")}
         </Text>
       </View>
     </GlassCard>

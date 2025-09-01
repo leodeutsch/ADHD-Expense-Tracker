@@ -4,7 +4,15 @@ import { Theme } from "../../../utils/theme";
 export const createStyles = (currentTheme: Theme) =>
   StyleSheet.create({
     container: {
+      borderRadius: 16,
       overflow: "hidden",
+      marginVertical: 8,
+    },
+    overlay: {
+      backgroundColor: currentTheme.colors.surface + "80",
+      padding: 16,
+      borderRadius: currentTheme.borderRadius.lg,
+      borderColor: currentTheme.colors.gray3 + "40",
     },
     blur: {
       flex: 1,

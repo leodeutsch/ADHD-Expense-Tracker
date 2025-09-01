@@ -2,6 +2,7 @@ import {
   Activity,
   AlertCircle,
   AlertTriangle,
+  BadgeInfo,
   BarChart3,
   Bell,
   Brain,
@@ -19,7 +20,6 @@ import {
   EyeOff,
   Filter,
   FlaskConical,
-  Info,
   LayoutDashboard,
   Lightbulb,
   Lock,
@@ -29,12 +29,15 @@ import {
   PieChart,
   PiggyBank,
   Plus,
+  Receipt,
   RefreshCw,
   Repeat,
   Search,
   Settings,
+  SunMoon,
   Target,
   Trash2,
+  TrendingDown,
   TrendingUp,
   Trophy,
   Type,
@@ -43,7 +46,7 @@ import {
   XCircle,
   Zap,
 } from "lucide-react-native";
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 export interface IconProps {
   name: IconName;
@@ -74,9 +77,11 @@ export type IconName =
   | "x-circle"
   | "clock"
   // Financial
+  | "receipt"
   | "dollar-sign"
   | "wallet"
   | "trending-up"
+  | "trending-down"
   | "calendar"
   // UI
   | "chevron-right"
@@ -103,7 +108,8 @@ export type IconName =
   | "upload"
   | "trophy"
   | "info"
-  | "file-text";
+  | "file-text"
+  | "sun-moon";
 
 const iconMap: Record<IconName, LucideIcon> = {
   // Navigation
@@ -126,9 +132,11 @@ const iconMap: Record<IconName, LucideIcon> = {
   "x-circle": XCircle,
   clock: Clock,
   // Financial
+  receipt: Receipt,
   "dollar-sign": DollarSign,
   wallet: Wallet,
   "trending-up": TrendingUp,
+  "trending-down": TrendingDown,
   calendar: Calendar,
   // UI
   "chevron-right": ChevronRight,
@@ -154,7 +162,8 @@ const iconMap: Record<IconName, LucideIcon> = {
   type: Type,
   upload: Upload,
   trophy: Trophy,
-  info: Info,
+  info: BadgeInfo,
+  "sun-moon": SunMoon,
   "file-text": Type, // Using Type icon for file-text
 };
 
@@ -165,6 +174,8 @@ export const Icon: React.FC<IconProps> = ({
   style,
   strokeWidth = 2,
 }) => {
+  const [iconSize, setIconSize] = useState(size);
+  const [iconStroke, setIconStroke] = useState(strokeWidth);
   const IconComponent = iconMap[name];
 
   if (!IconComponent) {
@@ -172,12 +183,17 @@ export const Icon: React.FC<IconProps> = ({
     return <AlertCircle size={size} color={color} style={style} />;
   }
 
+  useEffect(() => {
+    setIconSize(name === "sun-moon" ? 26 : size);
+    setIconStroke(name === "sun-moon" ? 1.8 : strokeWidth);
+  }, [name, size, strokeWidth]);
+
   return (
     <IconComponent
-      size={size}
+      size={iconSize}
       color={color}
       style={style}
-      strokeWidth={strokeWidth}
+      strokeWidth={iconStroke}
     />
   );
 };

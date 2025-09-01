@@ -16,6 +16,9 @@ export const createStyles = (currentTheme: Theme) =>
     header: {
       paddingBlock: currentTheme.spacing.lg,
       paddingInline: currentTheme.spacing.sm,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
     },
     title: {
       fontSize: currentTheme.typography.title1.fontSize,
@@ -28,40 +31,107 @@ export const createStyles = (currentTheme: Theme) =>
       color: currentTheme.colors.textSecondary,
     },
     section: {
-      backgroundColor: currentTheme.colors.background,
       marginBottom: 32,
       padding: 16,
     },
     sectionContainer: {
-      backgroundColor: currentTheme.colors.backgroundSecondary,
+      backgroundColor: currentTheme.colors.surface,
       borderRadius: currentTheme.borderRadius.md,
     },
     sectionTitle: {
+      fontSize: currentTheme.typography.headline.fontSize,
+      fontWeight: currentTheme.typography.headline.fontWeight,
+      color: currentTheme.colors.textPrimary,
       marginBottom: currentTheme.spacing.md,
+    },
+    // Bottom Sheet Styles
+    bottomSheetOverlay: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: `${currentTheme.colors.black}40`,
+    },
+    bottomSheetContent: {
+      flex: 1,
+      padding: currentTheme.spacing.lg,
+    },
+    bottomSheetTitle: {
       fontSize: currentTheme.typography.title2.fontSize,
       fontWeight: currentTheme.typography.title2.fontWeight,
       color: currentTheme.colors.textPrimary,
+      marginBottom: currentTheme.spacing.lg,
+      textAlign: "center",
     },
-    bottomSheetContent: {
-      padding: currentTheme.spacing.md,
+    bottomSheetStyle: {
+      shadowColor: currentTheme.shadows.md.shadowColor,
+      shadowOffset: currentTheme.shadows.md.shadowOffset,
+      shadowOpacity: currentTheme.shadows.md.shadowOpacity,
+      shadowRadius: currentTheme.shadows.md.shadowRadius,
+      elevation: 5,
+      overflow: "hidden",
     },
-    bottomSheetTitle: {
-      fontSize: currentTheme.typography.headline.fontSize,
-      marginBottom: currentTheme.spacing.md,
+    bottomSheetBackground: {
+      backgroundColor: currentTheme.colors.background,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+    },
+    bottomSheetHandle: {
+      backgroundColor: currentTheme.colors.background,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      paddingTop: 10,
+    },
+    bottomSheetHandleIndicator: {
+      backgroundColor: currentTheme.colors.textSecondary,
+      width: 40,
+      height: 4,
+    },
+    optionButton: {
+      paddingVertical: currentTheme.spacing.md,
+      paddingHorizontal: currentTheme.spacing.lg,
+      backgroundColor: currentTheme.colors.surface,
+      borderRadius: currentTheme.borderRadius.md,
+      marginBottom: currentTheme.spacing.sm,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.glassBorder,
+    },
+    optionText: {
+      fontSize: currentTheme.typography.callout.fontSize,
+      fontWeight: currentTheme.typography.callout.fontWeight,
       color: currentTheme.colors.textPrimary,
+      textAlign: "center",
     },
     colorPicker: {
       width: "100%",
-      height: 300,
+      height: 200,
+      marginVertical: currentTheme.spacing.md,
     },
-    optionButton: {
-      paddingVertical: currentTheme.spacing.sm,
-      paddingHorizontal: currentTheme.spacing.md,
-      marginVertical: currentTheme.spacing.xs,
-      borderRadius: currentTheme.borderRadius.sm,
+    colorTile: {
+      width: "45%",
+      height: 80,
+      margin: "2.5%",
+      borderRadius: 12,
+      justifyContent: "center",
+      alignItems: "center",
+      elevation: 2,
+      shadowColor: currentTheme.shadows.md.shadowColor,
+      shadowOffset: currentTheme.shadows.md.shadowOffset,
+      shadowOpacity: currentTheme.shadows.md.shadowOpacity,
+      shadowRadius: currentTheme.shadows.md.shadowRadius,
     },
-    optionText: {
-      fontSize: currentTheme.typography.body.fontSize,
-      color: currentTheme.colors.primary,
+    colorLabel: {
+      color: currentTheme.colors.textPrimary,
+      fontWeight: "bold",
+    },
+    colorGridContainer: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+    },
+    colorGrid: {
+      flexGrow: 1,
+      paddingBottom: 80,
     },
   });

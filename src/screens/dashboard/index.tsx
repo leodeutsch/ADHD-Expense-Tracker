@@ -24,7 +24,9 @@ import { StatusCard } from "../../components/ui/StatusCard";
 import { useFocus } from "../../contexts/FocusContext";
 import { useStyles } from "../../hooks/useStyles";
 import { useTheme } from "../../hooks/useTheme";
+import { useTranslation } from "../../hooks/useTranslation";
 import { useExpenseStore } from "../../store/expenseStore";
+import { useSettingsStore } from "../../store/settingsStore";
 import { useSubscriptionStore } from "../../store/subscriptionStore";
 import { RootStackParamList } from "../../types";
 import { createStyles } from "./styles";
@@ -35,6 +37,8 @@ const { width } = Dimensions.get("window");
 
 export const DashboardScreen: React.FC = () => {
   const { isFocusMode } = useFocus();
+  const { isGamificationEnabled } = useSettingsStore();
+  const { t } = useTranslation();
   const styles = useStyles(createStyles);
   const currentTheme = useTheme();
   const navigation = useNavigation<DashboardNavigationProp>();
@@ -79,9 +83,9 @@ export const DashboardScreen: React.FC = () => {
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Bom dia! ☀️";
-    if (hour < 18) return "Boa tarde! 🌤️";
-    return "Boa noite! 🌙";
+    if (hour < 12) return t("dashboard.morning");
+    if (hour < 18) return t("dashboard.afternoon");
+    return t("dashboard.night");
   };
 
   const getMonthlyStatus = (
@@ -200,8 +204,8 @@ export const DashboardScreen: React.FC = () => {
                   ]}
                 >
                   {isFocusMode
-                    ? "Modo foco ativo - Mantenha o foco!"
-                    : "Aqui está o resumo das suas finanças"}
+                    ? t("dashboard.focusMode")
+                    : t("dashboard.resume")}
                 </Text>
                 <FocusToggle />
               </View>
@@ -209,9 +213,11 @@ export const DashboardScreen: React.FC = () => {
           </AnimatedSection>
 
           {/* Gamification Card - Always visible for motivation */}
-          <AnimatedSection delay={100}>
-            <GamificationCard />
-          </AnimatedSection>
+          {isGamificationEnabled && (
+            <AnimatedSection delay={100}>
+              <GamificationCard />
+            </AnimatedSection>
+          )}
 
           {/* Only show detailed sections if not in focus mode */}
           {!isFocusMode && (
@@ -222,7 +228,7 @@ export const DashboardScreen: React.FC = () => {
                   <AnimatedSection style={styles.section} delay={200}>
                     <View style={styles.statusGrid}>
                       <StatusCard
-                        title="Gasto Mensal"
+                        title={t("dashboard.monthlySpending")}
                         value={formatCurrency(
                           dashboardData.monthlyTotal + expenseStats.monthlyTotal
                         )}
@@ -230,11 +236,14 @@ export const DashboardScreen: React.FC = () => {
                           dashboardData.monthlyTotal + expenseStats.monthlyTotal
                         )}
                         icon="credit-card"
-                        subtitle={`${dashboardData.totalActiveSubscriptions} assinaturas + ${expenseStats.totalExpenses} despesas`}
+                        subtitle={t("dashboard.subscriptionsAndExpenses", {
+                          subscriptions: dashboardData.totalActiveSubscriptions,
+                          expenses: expenseStats.totalExpenses,
+                        })}
                       />
 
                       <StatusCard
-                        title="Próximas Cobranças"
+                        title={t("dashboard.upcomingCharges")}
                         value={dashboardData.upcomingCharges.length.toString()}
                         status={
                           dashboardData.upcomingCharges.some(
@@ -244,7 +253,7 @@ export const DashboardScreen: React.FC = () => {
                             : "info"
                         }
                         icon="clock"
-                        subtitle="Nos próximos 30 dias"
+                        subtitle={t("dashboard.upcomingChargesIn30Days")}
                       />
                     </View>
                   </AnimatedSection>
@@ -265,7 +274,7 @@ export const DashboardScreen: React.FC = () => {
                               { color: currentTheme.colors.textPrimary },
                             ]}
                           >
-                            Despesas Recentes
+                            {t("dashboard.recentExpenses")}
                           </Text>
                         </View>
 
@@ -340,7 +349,7 @@ export const DashboardScreen: React.FC = () => {
                               { color: currentTheme.colors.textPrimary },
                             ]}
                           >
-                            Vencendo em Breve
+                            {t("dashboard.expiringSoon")}
                           </Text>
                         </View>
 
@@ -412,7 +421,7 @@ export const DashboardScreen: React.FC = () => {
                               { color: currentTheme.colors.textPrimary },
                             ]}
                           >
-                            Gastos por Categoria
+                            {t("dashboard.categorySpending")}
                           </Text>
                         </View>
 
@@ -440,7 +449,8 @@ export const DashboardScreen: React.FC = () => {
                                       },
                                     ]}
                                   >
-                                    {category.category} (Assinaturas)
+                                    {category.category} (
+                                    {t("dashboard.subscriptions")})
                                   </Text>
                                   <Text
                                     style={[
@@ -451,8 +461,9 @@ export const DashboardScreen: React.FC = () => {
                                       },
                                     ]}
                                   >
-                                    {category.subscriptionCount} assinatura
-                                    {category.subscriptionCount > 1 ? "s" : ""}
+                                    {t("dashboard.subscriptionCount", {
+                                      count: category.subscriptionCount,
+                                    })}
                                   </Text>
                                 </View>
                               </View>
@@ -506,7 +517,7 @@ export const DashboardScreen: React.FC = () => {
                                       },
                                     ]}
                                   >
-                                    {category} (Despesas)
+                                    {category} ({t("dashboard.expenses")})
                                   </Text>
                                   <Text
                                     style={[
@@ -517,7 +528,7 @@ export const DashboardScreen: React.FC = () => {
                                       },
                                     ]}
                                   >
-                                    Últimos 30 dias
+                                    {t("dashboard.last30Days")}
                                   </Text>
                                 </View>
                               </View>
@@ -553,7 +564,7 @@ export const DashboardScreen: React.FC = () => {
                               { color: currentTheme.colors.textPrimary },
                             ]}
                           >
-                            Insights
+                            {t("dashboard.insights")}
                           </Text>
                         </View>
 
@@ -589,11 +600,16 @@ export const DashboardScreen: React.FC = () => {
                                 { color: currentTheme.colors.textPrimary },
                               ]}
                             >
-                              Você registrou {expenseStats.totalExpenses}{" "}
-                              despesa
-                              {expenseStats.totalExpenses > 1 ? "s" : ""} e
-                              mantém um streak de {expenseStats.streakDays} dia
-                              {expenseStats.streakDays !== 1 ? "s" : ""}!
+                              {t("dashboard.expenseInsight", {
+                                count: expenseStats.totalExpenses,
+                                expenseText: t("dashboard.expenseCount", {
+                                  count: expenseStats.totalExpenses,
+                                }),
+                                streak: expenseStats.streakDays,
+                                dayText: t("dashboard.dayStreak", {
+                                  count: expenseStats.streakDays,
+                                }),
+                              })}
                             </Text>
                           </View>
                         )}
@@ -613,7 +629,7 @@ export const DashboardScreen: React.FC = () => {
                 <Text
                   style={[styles.sectionTitle, { color: focusColors.primary }]}
                 >
-                  Modo Foco Ativado
+                  {t("dashboard.focusModeActivated")}
                 </Text>
                 <Text
                   style={[
@@ -621,9 +637,7 @@ export const DashboardScreen: React.FC = () => {
                     { color: currentTheme.colors.textSecondary },
                   ]}
                 >
-                  Aproveite este tempo para se concentrar no que realmente
-                  importa. Suas finanças estão organizadas, agora foque em suas
-                  tarefas! 🎯
+                  {t("dashboard.focusModeMessage")}
                 </Text>
               </GlassCard>
             </AnimatedSection>

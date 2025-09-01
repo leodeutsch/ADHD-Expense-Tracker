@@ -20,12 +20,14 @@ import { StatusCard } from "../../components/ui/StatusCard";
 import { TrendChart } from "../../components/ui/TrendChart";
 import { useStyles } from "../../hooks/useStyles";
 import { useTheme } from "../../hooks/useTheme";
+import { useTranslation } from "../../hooks/useTranslation";
 import { useSubscriptionStore } from "../../store/subscriptionStore";
 import { createStyles } from "./styles";
 
 type PeriodType = "3m" | "6m" | "12m";
 
 export const InsightsScreen: React.FC = () => {
+  const { t } = useTranslation();
   const currentTheme = useTheme();
   const styles = useStyles(createStyles);
   const {
@@ -47,24 +49,27 @@ export const InsightsScreen: React.FC = () => {
     calculateDashboardData();
   };
 
-  // Mock data para demonstração
-  const generateTrendData = (period: PeriodType) => {
-    const months = [
-      "Jan",
-      "Fev",
-      "Mar",
-      "Abr",
-      "Mai",
-      "Jun",
-      "Jul",
-      "Ago",
-      "Set",
-      "Out",
-      "Nov",
-      "Dez",
+  const getMonthName = (monthIndex: number) => {
+    const monthKeys = [
+      "jan",
+      "feb",
+      "mar",
+      "apr",
+      "may",
+      "jun",
+      "jul",
+      "aug",
+      "sep",
+      "oct",
+      "nov",
+      "dec",
     ];
-    const currentMonth = new Date().getMonth();
 
+    return t(`time.months.short.${monthKeys[monthIndex]}`);
+  };
+
+  const generateTrendData = (period: PeriodType) => {
+    const currentMonth = new Date().getMonth();
     const monthCount = period === "3m" ? 3 : period === "6m" ? 6 : 12;
     const data = [];
 
@@ -74,7 +79,7 @@ export const InsightsScreen: React.FC = () => {
       const variation = (Math.random() - 0.5) * 100;
 
       data.push({
-        month: months[monthIndex],
+        month: getMonthName(monthIndex),
         amount: Math.max(0, baseAmount + variation),
       });
     }
@@ -90,18 +95,17 @@ export const InsightsScreen: React.FC = () => {
     // Insight sobre gasto total
     if (dashboardData.monthlyTotal > 300) {
       insights.push({
-        title: "Gastos elevados detectados",
-        description: `Você está gastando R$ ${dashboardData.monthlyTotal.toFixed(
-          2
-        )} por mês. Considere revisar suas assinaturas.`,
+        title: t("highExpenses.title"),
+        description: t("highExpenses.description", {
+          amount: formatCurrency(dashboardData.monthlyTotal),
+        }),
         type: "warning" as const,
         icon: "alert-triangle" as const,
       });
     } else if (dashboardData.monthlyTotal < 100) {
       insights.push({
-        title: "Gastos controlados",
-        description:
-          "Parabéns! Seus gastos com assinaturas estão bem controlados.",
+        title: t("insights.controlledExpenses"),
+        description: t("insights.controlledExpensesDescription"),
         type: "success" as const,
         icon: "check-circle" as const,
       });
@@ -110,10 +114,10 @@ export const InsightsScreen: React.FC = () => {
     // Insight sobre assinaturas vencendo
     if (dashboardData.expiringSoon.length > 0) {
       insights.push({
-        title: "Assinaturas vencendo",
-        description: `${dashboardData.expiringSoon.length} assinatura${
-          dashboardData.expiringSoon.length > 1 ? "s" : ""
-        } vencendo nos próximos 7 dias.`,
+        title: t("insights.expiringSubscriptions"),
+        description: t("insights.expiringSubscriptionsDescription", {
+          count: dashboardData.expiringSoon.length,
+        }),
         type: "info" as const,
         icon: "clock" as const,
       });
@@ -124,12 +128,11 @@ export const InsightsScreen: React.FC = () => {
       const topCategory = dashboardData.categoryBreakdown[0];
       if (topCategory.percentage > 50) {
         insights.push({
-          title: "Categoria dominante",
-          description: `${
-            topCategory.category
-          } representa ${topCategory.percentage.toFixed(
-            0
-          )}% dos seus gastos. Considere diversificar.`,
+          title: t("insights.dominantCategory"),
+          description: t("insights.dominantCategoryDescription", {
+            category: topCategory.category,
+            percentage: topCategory.percentage.toFixed(0),
+          }),
           type: "tip" as const,
           icon: "pie-chart" as const,
         });
@@ -138,9 +141,8 @@ export const InsightsScreen: React.FC = () => {
 
     // Insight sobre economia
     insights.push({
-      title: "Dica de economia",
-      description:
-        "Revise assinaturas anuais. Podem ser até 20% mais baratas que mensais.",
+      title: t("insights.economyTip"),
+      description: t("insights.economyTipDescription"),
       type: "tip" as const,
       icon: "lightbulb" as const,
     });
@@ -224,7 +226,7 @@ export const InsightsScreen: React.FC = () => {
             <Text
               style={[styles.title, { color: currentTheme.colors.textPrimary }]}
             >
-              Insights
+              {t("insights.title")}
             </Text>
             <Text
               style={[
@@ -232,7 +234,7 @@ export const InsightsScreen: React.FC = () => {
                 { color: currentTheme.colors.textSecondary },
               ]}
             >
-              Análise dos seus gastos e tendências
+              {t("insights.subtitle")}
             </Text>
           </AnimatedSection>
 
@@ -240,25 +242,30 @@ export const InsightsScreen: React.FC = () => {
           <AnimatedSection delay={150} style={styles.section}>
             <View style={styles.metricsGrid}>
               <StatusCard
-                title="Média Mensal"
+                title={t("insights.monthlyAverage")}
                 value={formatCurrency(averageMonthly)}
                 status="info"
                 icon="activity"
-                subtitle={`Últimos ${
-                  selectedPeriod === "3m"
-                    ? "3"
-                    : selectedPeriod === "6m"
-                    ? "6"
-                    : "12"
-                } meses`}
+                subtitle={t("insights.lastPeriod", {
+                  period:
+                    selectedPeriod === "3m"
+                      ? "3"
+                      : selectedPeriod === "6m"
+                      ? "6"
+                      : "12",
+                })}
               />
 
               <StatusCard
-                title={growth === "up" ? "Crescimento" : "Redução"}
+                title={
+                  growth === "up"
+                    ? t("insights.growth")
+                    : t("insights.reduction")
+                }
                 value={`${growthPercentage.toFixed(1)}%`}
                 status={growth === "up" ? "warning" : "success"}
-                icon={growth === "up" ? "trending-up" : "trending-up"}
-                subtitle="Em relação à média"
+                icon={growth === "up" ? "trending-up" : "trending-down"}
+                subtitle={t("insights.comparedTo")}
               />
             </View>
           </AnimatedSection>
@@ -266,8 +273,8 @@ export const InsightsScreen: React.FC = () => {
           {/* Trend Chart */}
           <AnimatedSection delay={250} style={styles.section}>
             <ChartCard
-              title="Tendência de Gastos"
-              subtitle="Evolução dos gastos mensais"
+              title={t("insights.spendingTrends")}
+              subtitle={t("insights.spendingTrendsSubtitle")}
               icon="activity"
             >
               <View style={styles.periodSelector}>
@@ -284,8 +291,8 @@ export const InsightsScreen: React.FC = () => {
             dashboardData.categoryBreakdown.length > 0 && (
               <AnimatedSection delay={350} style={styles.section}>
                 <ChartCard
-                  title="Gastos por Categoria"
-                  subtitle="Distribuição dos seus gastos"
+                  title={t("insights.expensesByCategory")}
+                  subtitle={t("insights.expensesByCategoryDescription")}
                   icon="pie-chart"
                 >
                   <CategoryChart data={dashboardData.categoryBreakdown} />
@@ -307,7 +314,7 @@ export const InsightsScreen: React.FC = () => {
                   { color: currentTheme.colors.textPrimary },
                 ]}
               >
-                Insights & Dicas
+                {t("insights.insightsAndTips")}
               </Text>
             </View>
 
@@ -344,7 +351,7 @@ export const InsightsScreen: React.FC = () => {
                     { color: currentTheme.colors.textPrimary },
                   ]}
                 >
-                  Ações Rápidas
+                  {t("insights.quickActions")}
                 </Text>
               </View>
 
@@ -366,7 +373,7 @@ export const InsightsScreen: React.FC = () => {
                       { color: currentTheme.colors.textPrimary },
                     ]}
                   >
-                    Exportar Relatório
+                    {t("insights.exportReport")}
                   </Text>
                 </TouchableOpacity>
 
@@ -387,7 +394,7 @@ export const InsightsScreen: React.FC = () => {
                       { color: currentTheme.colors.textPrimary },
                     ]}
                   >
-                    Definir Metas
+                    {t("insights.defineGoals")}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -410,7 +417,7 @@ export const InsightsScreen: React.FC = () => {
                       { color: currentTheme.colors.textPrimary },
                     ]}
                   >
-                    Nenhum dado disponível
+                    {t("insights.noData")}
                   </Text>
                   <Text
                     style={[
@@ -418,7 +425,7 @@ export const InsightsScreen: React.FC = () => {
                       { color: currentTheme.colors.textSecondary },
                     ]}
                   >
-                    Adicione algumas assinaturas para ver insights detalhados
+                    {t("insights.addSomething")}
                   </Text>
                 </View>
               </GlassCard>

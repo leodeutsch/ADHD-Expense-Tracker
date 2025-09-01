@@ -76,8 +76,11 @@ export const CustomSwitch: React.FC<CustomSwitchProps> = ({
           {
             width: trackWidth,
             height: trackHeight,
-            backgroundColor,
-            borderRadius: trackHeight / 2,
+            backgroundColor:
+              value === true
+                ? backgroundColor
+                : `${currentTheme.colors.danger}CC`,
+            borderRadius: value === true ? trackHeight / 2 : 8,
             shadowOpacity,
           },
         ]}
@@ -88,7 +91,7 @@ export const CustomSwitch: React.FC<CustomSwitchProps> = ({
             {
               width: thumbSize,
               height: thumbSize,
-              borderRadius: thumbSize / 2,
+              borderRadius: value === true ? thumbSize / 2 : 4,
               transform: [{ translateX: thumbPosition }],
             },
           ]}

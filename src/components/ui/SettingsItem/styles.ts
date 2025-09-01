@@ -9,7 +9,7 @@ export const styles = (currentTheme: Theme) =>
       justifyContent: "space-between",
       paddingVertical: 16,
       paddingHorizontal: 4,
-      backgroundColor: currentTheme.colors.surface,
+      backgroundColor: currentTheme.colors.surface + "10",
       borderBottomWidth: 1,
       borderBottomColor: currentTheme.colors.glassBorder,
     },

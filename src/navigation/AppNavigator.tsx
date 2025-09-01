@@ -3,7 +3,8 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import React from "react";
+import { StatusBar } from "expo-status-bar";
+import React, { useEffect } from "react";
 import {
   Platform,
   StyleSheet,
@@ -20,6 +21,7 @@ import { DashboardScreen } from "../screens/dashboard/";
 import { InsightsScreen } from "../screens/insights/";
 import { SettingsScreen } from "../screens/settings";
 import { SubscriptionsScreen } from "../screens/subscriptions/";
+import { useSettingsStore } from "../store/settingsStore";
 import { Theme } from "../utils/theme";
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -52,6 +54,9 @@ const MainTabs = () => {
           switch (route.name) {
             case "Dashboard":
               iconName = "layout-dashboard";
+              break;
+            case "Expenses":
+              iconName = "receipt";
               break;
             case "Subscriptions":
               iconName = "credit-card";
@@ -139,9 +144,14 @@ const MainTabs = () => {
         options={{ tabBarLabel: "Dashboard" }}
       />
       <Tab.Screen
+        name="Expenses"
+        component={SubscriptionsScreen}
+        options={{ tabBarLabel: "Expenses" }}
+      />
+      <Tab.Screen
         name="Subscriptions"
         component={SubscriptionsScreen}
-        options={{ tabBarLabel: "Assinaturas" }}
+        options={{ tabBarLabel: "Subs" }}
       />
       <Tab.Screen
         name="Insights"
@@ -151,7 +161,7 @@ const MainTabs = () => {
       <Tab.Screen
         name="Budget"
         component={BudgetScreen}
-        options={{ tabBarLabel: "Orçamento" }}
+        options={{ tabBarLabel: "Budget" }}
       />
     </Tab.Navigator>
   );
@@ -232,8 +242,15 @@ const createStyles = (currentTheme: Theme) =>
   });
 
 export const AppNavigator: React.FC = () => {
+  const { isDarkMode, loadSettings } = useSettingsStore();
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
   return (
     <NavigationContainer>
+      <StatusBar style={isDarkMode ? "light" : "dark"} />
       <Stack.Navigator
         screenOptions={{
           headerShown: false,

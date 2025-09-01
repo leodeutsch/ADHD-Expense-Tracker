@@ -1,11 +1,16 @@
 import { useMemo } from "react";
 import { useTheme } from "./useTheme";
 
-export function useStyles<T>(createStylesFn: (theme: any) => T): T {
-  const currentTheme = useTheme();
+export const useStyles = <T>(createStyles: (theme: any) => T): T => {
+  const theme = useTheme();
 
-  return useMemo(
-    () => createStylesFn(currentTheme),
-    [currentTheme, createStylesFn]
-  );
-}
+  return useMemo(() => {
+    return createStyles(theme);
+  }, [theme, createStyles]);
+};
+
+// Add a new hook for animations
+export const useAnimationDuration = () => {
+  const theme = useTheme();
+  return theme.settings?.reducedMotion ? 0 : 300;
+};

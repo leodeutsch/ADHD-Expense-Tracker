@@ -17,6 +17,7 @@ import { Icon } from "../../components/ui/Icon";
 import { SubscriptionCard } from "../../components/ui/SubscriptionCard";
 import { useStyles } from "../../hooks/useStyles";
 import { useTheme } from "../../hooks/useTheme";
+import { useTranslation } from "../../hooks/useTranslation";
 import { useSubscriptionStore } from "../../store/subscriptionStore";
 import { Subscription } from "../../types";
 import { createStyles } from "./styles";
@@ -25,6 +26,7 @@ type FilterType = "all" | "active" | "expiring" | "paused";
 
 export const SubscriptionsScreen: React.FC = () => {
   const currentTheme = useTheme();
+  const { t } = useTranslation();
   const styles = useStyles(createStyles);
   const { subscriptions, loading, loadSubscriptions, deleteSubscription } =
     useSubscriptionStore();
@@ -86,12 +88,14 @@ export const SubscriptionsScreen: React.FC = () => {
 
   const handleDelete = (subscription: Subscription) => {
     Alert.alert(
-      "Excluir Assinatura",
-      `Tem certeza que deseja excluir "${subscription.name}"?`,
+      t("subscriptions.excludeSubscription"),
+      t("subscriptions.sureExcludeSubscription", {
+        subscription: subscription.name,
+      }),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Excluir",
+          text: t("common.delete"),
           style: "destructive",
           onPress: () => deleteSubscription(subscription.id),
         },
@@ -198,7 +202,7 @@ export const SubscriptionsScreen: React.FC = () => {
                   { color: currentTheme.colors.textPrimary },
                 ]}
               >
-                Assinaturas
+                {t("subscriptions.title")}
               </Text>
               <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
                 <Icon name="plus" size={24} color={currentTheme.colors.white} />
@@ -217,7 +221,7 @@ export const SubscriptionsScreen: React.FC = () => {
                       { color: currentTheme.colors.textSecondary },
                     ]}
                   >
-                    Total Mensal
+                    {t("subscriptions.monthlyTotal")}
                   </Text>
                   <Text
                     style={[
@@ -244,7 +248,7 @@ export const SubscriptionsScreen: React.FC = () => {
                         { color: currentTheme.colors.textTertiary },
                       ]}
                     >
-                      Ativas
+                      {t("subscriptions.active")}
                     </Text>
                   </View>
                   <View style={styles.statDivider} />
@@ -263,7 +267,7 @@ export const SubscriptionsScreen: React.FC = () => {
                         { color: currentTheme.colors.textTertiary },
                       ]}
                     >
-                      Vencendo
+                      {t("subscriptions.expiring")}
                     </Text>
                   </View>
                   <View style={styles.statDivider} />
@@ -282,7 +286,7 @@ export const SubscriptionsScreen: React.FC = () => {
                         { color: currentTheme.colors.textTertiary },
                       ]}
                     >
-                      Pausadas
+                      {t("subscriptions.paused")}
                     </Text>
                   </View>
                 </View>
@@ -297,10 +301,19 @@ export const SubscriptionsScreen: React.FC = () => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.filtersContent}
             >
-              <FilterButton filterType="all" label="Todas" />
-              <FilterButton filterType="active" label="Ativas" />
-              <FilterButton filterType="expiring" label="Vencendo" />
-              <FilterButton filterType="paused" label="Pausadas" />
+              <FilterButton filterType="all" label={t("subscriptions.all")} />
+              <FilterButton
+                filterType="active"
+                label={t("subscriptions.active")}
+              />
+              <FilterButton
+                filterType="expiring"
+                label={t("subscriptions.expiring")}
+              />
+              <FilterButton
+                filterType="paused"
+                label={t("subscriptions.paused")}
+              />
             </ScrollView>
           </AnimatedSection>
 
@@ -316,8 +329,10 @@ export const SubscriptionsScreen: React.FC = () => {
                     subscription={subscription}
                     onPress={() =>
                       Alert.alert(
-                        "Detalhes",
-                        `Ver detalhes de ${subscription.name}`
+                        t("subscriptions.details"),
+                        t("subscriptions.seeDetails", {
+                          name: subscription.name,
+                        })
                       )
                     }
                     onEdit={() => handleEdit(subscription)}
@@ -341,8 +356,8 @@ export const SubscriptionsScreen: React.FC = () => {
                       ]}
                     >
                       {filter === "all"
-                        ? "Nenhuma assinatura"
-                        : "Nenhuma assinatura encontrada"}
+                        ? t("subscriptions.noSubscriptions")
+                        : t("subscriptions.noSubscriptionFound")}
                     </Text>
                     <Text
                       style={[
@@ -351,8 +366,8 @@ export const SubscriptionsScreen: React.FC = () => {
                       ]}
                     >
                       {filter === "all"
-                        ? "Adicione sua primeira assinatura para começar"
-                        : "Altere o filtro para ver outras assinaturas"}
+                        ? t("subscriptions.addFirstSubscription")
+                        : t("subscriptions.changeFilter")}
                     </Text>
                     {filter === "all" && (
                       <TouchableOpacity
@@ -365,7 +380,7 @@ export const SubscriptionsScreen: React.FC = () => {
                             { color: currentTheme.colors.primary },
                           ]}
                         >
-                          Adicionar Assinatura
+                          {t("subscriptions.addSubscription")}
                         </Text>
                       </TouchableOpacity>
                     )}

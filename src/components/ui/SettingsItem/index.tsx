@@ -16,6 +16,7 @@ interface SettingsItemProps {
   onToggle?: (value: boolean) => void;
   showChevron?: boolean;
   disabled?: boolean;
+  isLast?: boolean;
 }
 
 export const SettingsItem: React.FC<SettingsItemProps> = ({
@@ -28,6 +29,7 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({
   onToggle,
   showChevron = true,
   disabled = false,
+  isLast = false,
 }) => {
   const currentTheme = useTheme();
 
@@ -44,7 +46,11 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({
 
   return (
     <TouchableOpacity
-      style={[dynamicStyles.container, disabled && dynamicStyles.disabled]}
+      style={[
+        dynamicStyles.container,
+        disabled && dynamicStyles.disabled,
+        isLast && { borderBottomWidth: 0 },
+      ]}
       onPress={handlePress}
       disabled={disabled}
       activeOpacity={0.7}

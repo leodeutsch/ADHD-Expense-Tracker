@@ -10,11 +10,13 @@ import Animated, {
 import { useFocus } from "../../../contexts/FocusContext";
 import { useStyles } from "../../../hooks/useStyles";
 import { useTheme } from "../../../hooks/useTheme";
+import { useSettingsStore } from "../../../store/settingsStore";
 import { Icon } from "../Icon";
 import { createStyles } from "./styles";
 
 export const FocusToggle: React.FC = () => {
   const { isFocusMode, focusTimer, toggleFocusMode } = useFocus();
+  const { isFocusAvailable } = useSettingsStore();
   const styles = useStyles(createStyles);
   const currentTheme = useTheme();
 
@@ -72,16 +74,22 @@ export const FocusToggle: React.FC = () => {
   };
 
   return (
-    <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
+    <TouchableOpacity
+      onPress={handlePress}
+      disabled={!isFocusAvailable}
+      activeOpacity={0.8}
+    >
       <Animated.View style={[styles.container, animatedStyles]}>
         <Animated.View style={iconAnimatedStyle}>
           <Icon
             name={isFocusMode ? "eye-off" : "eye"}
             size={24}
             color={
-              isFocusMode
-                ? currentTheme.colors.white
-                : currentTheme.colors.textSecondary
+              isFocusAvailable
+                ? isFocusMode
+                  ? currentTheme.colors.white
+                  : currentTheme.colors.textSecondary
+                : currentTheme.colors.danger
             }
           />
         </Animated.View>

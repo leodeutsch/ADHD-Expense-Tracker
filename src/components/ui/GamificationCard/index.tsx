@@ -8,6 +8,7 @@ import Animated, {
 import { useFocus } from "../../../contexts/FocusContext";
 import { useStyles } from "../../../hooks/useStyles";
 import { useTheme } from "../../../hooks/useTheme";
+import { useTranslation } from "../../../hooks/useTranslation";
 import { useExpenseStore } from "../../../store/expenseStore";
 import { AnimatedSection } from "../AnimatedScreen";
 import { GlassCard } from "../GlassCard";
@@ -15,6 +16,7 @@ import { Icon } from "../Icon";
 import { createStyles } from "./styles";
 
 export const GamificationCard: React.FC = () => {
+  const { t } = useTranslation();
   const currentTheme = useTheme();
   const styles = useStyles(createStyles);
   const { stats, achievements } = useExpenseStore();
@@ -35,11 +37,11 @@ export const GamificationCard: React.FC = () => {
   };
 
   const getStreakMessage = (days: number) => {
-    if (days === 0) return "Comece registrando uma despesa hoje!";
-    if (days === 1) return "Ótimo começo! Continue amanhã!";
-    if (days < 7) return `${days} dias consecutivos! Continue assim!`;
-    if (days < 30) return `Incrível! ${days} dias de consistência!`;
-    return `Você é um mestre! ${days} dias perfeitos!`;
+    if (days === 0) return t("gamification.startTracking");
+    if (days === 1) return t("gamification.goodStart");
+    if (days < 7) return t("gamification.keepItUp", { days });
+    if (days < 30) return t("gamification.amazing", { days });
+    return t("gamification.master", { days });
   };
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export const GamificationCard: React.FC = () => {
                   { color: currentTheme.colors.textSecondary },
                 ]}
               >
-                dias consecutivos
+                {t("gamification.consecutiveDays")}
               </Text>
             </View>
           </View>
@@ -121,7 +123,7 @@ export const GamificationCard: React.FC = () => {
                     { color: currentTheme.colors.textSecondary },
                   ]}
                 >
-                  Total
+                  {t("gamification.total")}
                 </Text>
               </View>
 
@@ -145,7 +147,7 @@ export const GamificationCard: React.FC = () => {
                     { color: currentTheme.colors.textSecondary },
                   ]}
                 >
-                  Esta semana
+                  {t("gamification.thisWeek")}
                 </Text>
               </View>
 
@@ -169,7 +171,7 @@ export const GamificationCard: React.FC = () => {
                     { color: currentTheme.colors.textSecondary },
                   ]}
                 >
-                  Conquistas
+                  {t("gamification.achievements")}
                 </Text>
               </View>
             </View>
@@ -189,7 +191,7 @@ export const GamificationCard: React.FC = () => {
                       { color: currentTheme.colors.textSecondary },
                     ]}
                   >
-                    Próxima conquista
+                    {t("gamification.nextAchievement")}
                   </Text>
                 </View>
                 <Text
@@ -198,7 +200,7 @@ export const GamificationCard: React.FC = () => {
                     { color: currentTheme.colors.textPrimary },
                   ]}
                 >
-                  {nextAchievement.title}
+                  {t(`gamification.achievement.${nextAchievement.id}.title`)}
                 </Text>
                 <View style={styles.progressBar}>
                   <View
