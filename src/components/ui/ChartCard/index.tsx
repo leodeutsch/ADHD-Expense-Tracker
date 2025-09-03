@@ -1,9 +1,11 @@
 import React from "react";
 import { Dimensions, Text, View } from "react-native";
+import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import { theme } from "../../../utils/theme";
 import { GlassCard } from "../GlassCard";
 import { Icon, IconName } from "../Icon";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 const { width } = Dimensions.get("window");
 const chartWidth = width - theme.spacing.md * 4; // Accounting for padding
@@ -21,18 +23,26 @@ export const ChartCard: React.FC<ChartCardProps> = ({
   icon,
   children,
 }) => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
+
   return (
     <GlassCard style={styles.container}>
       <View style={styles.header}>
         <View style={styles.titleSection}>
-          <Icon name={icon} size={20} color={theme.colors.primary} />
+          <Icon name={icon} size={20} color={currentTheme.colors.primary} />
           <View style={styles.titleText}>
-            <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+            <Text
+              style={[styles.title, { color: currentTheme.colors.textPrimary }]}
+            >
               {title}
             </Text>
             {subtitle && (
               <Text
-                style={[styles.subtitle, { color: theme.colors.textSecondary }]}
+                style={[
+                  styles.subtitle,
+                  { color: currentTheme.colors.textSecondary },
+                ]}
               >
                 {subtitle}
               </Text>

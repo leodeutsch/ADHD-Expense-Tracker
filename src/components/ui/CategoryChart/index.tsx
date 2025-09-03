@@ -7,16 +7,19 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
+import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import { CategorySpending } from "../../../types";
-import { theme } from "../../../utils/theme";
 import { chartWidth } from "../ChartCard";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 interface CategoryChartProps {
   data: CategorySpending[];
 }
 
 export const CategoryChart: React.FC<CategoryChartProps> = ({ data }) => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const maxAmount = Math.max(...data.map((item) => item.monthlyTotal));
   const animationProgress = useSharedValue(0);
 
@@ -64,7 +67,10 @@ export const CategoryChart: React.FC<CategoryChartProps> = ({ data }) => {
               style={[styles.categoryDot, { backgroundColor: item.color }]}
             />
             <Text
-              style={[styles.categoryName, { color: theme.colors.textPrimary }]}
+              style={[
+                styles.categoryName,
+                { color: currentTheme.colors.textPrimary },
+              ]}
               numberOfLines={1}
             >
               {item.category}
@@ -73,7 +79,7 @@ export const CategoryChart: React.FC<CategoryChartProps> = ({ data }) => {
           <Animated.Text
             style={[
               styles.categoryValue,
-              { color: theme.colors.textSecondary },
+              { color: currentTheme.colors.textSecondary },
               animatedTextStyle,
             ]}
           >
@@ -92,7 +98,7 @@ export const CategoryChart: React.FC<CategoryChartProps> = ({ data }) => {
         <Animated.Text
           style={[
             styles.percentage,
-            { color: theme.colors.textTertiary },
+            { color: currentTheme.colors.textTertiary },
             animatedTextStyle,
           ]}
         >

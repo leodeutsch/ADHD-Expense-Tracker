@@ -1,33 +1,34 @@
 import { StyleSheet } from "react-native";
-import { theme } from "../../../utils/theme";
+import { Theme } from "../../../utils/theme";
 
-export const styles = StyleSheet.create({
-  container: {
-    marginBottom: theme.spacing.md,
-  },
-  content: {},
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: theme.spacing.sm,
-  },
-  iconContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: theme.borderRadius.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: theme.spacing.sm,
-  },
-  title: {
-    ...theme.typography.subhead,
-    fontWeight: "500",
-  },
-  value: {
-    ...theme.typography.title1,
-    marginBottom: theme.spacing.xs,
-  },
-  subtitle: {
-    ...theme.typography.caption1,
-  },
-});
+export const createStyles = (currentTheme: Theme) =>
+  StyleSheet.create({
+    container: {
+      marginBottom: currentTheme.spacing.md,
+    },
+    content: {},
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: currentTheme.spacing.sm,
+    },
+    iconContainer: {
+      width: 32,
+      height: 32,
+      borderRadius: currentTheme.borderRadius.sm,
+      alignItems: "center",
+      justifyContent: "center",
+      marginRight: currentTheme.spacing.sm,
+    },
+    title: {
+      ...currentTheme.typography.subhead,
+      fontWeight: "500",
+    },
+    value: {
+      ...currentTheme.typography.title1,
+      marginBottom: currentTheme.spacing.xs,
+    },
+    subtitle: {
+      ...currentTheme.typography.caption1,
+    },
+  });

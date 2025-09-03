@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Animated, { FadeInLeft, FadeInUp } from "react-native-reanimated";
+import { AnimatedSection } from "../../components/ui/AnimatedScreen";
 import { CategoryChart } from "../../components/ui/CategoryChart";
 import { ChartCard } from "../../components/ui/ChartCard";
 import { GlassCard } from "../../components/ui/GlassCard";
@@ -18,13 +18,18 @@ import { Icon } from "../../components/ui/Icon";
 import { InsightCard } from "../../components/ui/InsightCard";
 import { StatusCard } from "../../components/ui/StatusCard";
 import { TrendChart } from "../../components/ui/TrendChart";
+import { useStyles } from "../../hooks/useStyles";
+import { useTheme } from "../../hooks/useTheme";
+import { useTranslation } from "../../hooks/useTranslation";
 import { useSubscriptionStore } from "../../store/subscriptionStore";
-import { theme } from "../../utils/theme";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 type PeriodType = "3m" | "6m" | "12m";
 
 export const InsightsScreen: React.FC = () => {
+  const { t } = useTranslation();
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const {
     dashboardData,
     subscriptions,
@@ -44,24 +49,27 @@ export const InsightsScreen: React.FC = () => {
     calculateDashboardData();
   };
 
-  // Mock data para demonstração
-  const generateTrendData = (period: PeriodType) => {
-    const months = [
-      "Jan",
-      "Fev",
-      "Mar",
-      "Abr",
-      "Mai",
-      "Jun",
-      "Jul",
-      "Ago",
-      "Set",
-      "Out",
-      "Nov",
-      "Dez",
+  const getMonthName = (monthIndex: number) => {
+    const monthKeys = [
+      "jan",
+      "feb",
+      "mar",
+      "apr",
+      "may",
+      "jun",
+      "jul",
+      "aug",
+      "sep",
+      "oct",
+      "nov",
+      "dec",
     ];
-    const currentMonth = new Date().getMonth();
 
+    return t(`time.months.short.${monthKeys[monthIndex]}`);
+  };
+
+  const generateTrendData = (period: PeriodType) => {
+    const currentMonth = new Date().getMonth();
     const monthCount = period === "3m" ? 3 : period === "6m" ? 6 : 12;
     const data = [];
 
@@ -71,7 +79,7 @@ export const InsightsScreen: React.FC = () => {
       const variation = (Math.random() - 0.5) * 100;
 
       data.push({
-        month: months[monthIndex],
+        month: getMonthName(monthIndex),
         amount: Math.max(0, baseAmount + variation),
       });
     }
@@ -87,18 +95,17 @@ export const InsightsScreen: React.FC = () => {
     // Insight sobre gasto total
     if (dashboardData.monthlyTotal > 300) {
       insights.push({
-        title: "Gastos elevados detectados",
-        description: `Você está gastando R$ ${dashboardData.monthlyTotal.toFixed(
-          2
-        )} por mês. Considere revisar suas assinaturas.`,
+        title: t("highExpenses.title"),
+        description: t("highExpenses.description", {
+          amount: formatCurrency(dashboardData.monthlyTotal),
+        }),
         type: "warning" as const,
         icon: "alert-triangle" as const,
       });
     } else if (dashboardData.monthlyTotal < 100) {
       insights.push({
-        title: "Gastos controlados",
-        description:
-          "Parabéns! Seus gastos com assinaturas estão bem controlados.",
+        title: t("insights.controlledExpenses"),
+        description: t("insights.controlledExpensesDescription"),
         type: "success" as const,
         icon: "check-circle" as const,
       });
@@ -107,10 +114,10 @@ export const InsightsScreen: React.FC = () => {
     // Insight sobre assinaturas vencendo
     if (dashboardData.expiringSoon.length > 0) {
       insights.push({
-        title: "Assinaturas vencendo",
-        description: `${dashboardData.expiringSoon.length} assinatura${
-          dashboardData.expiringSoon.length > 1 ? "s" : ""
-        } vencendo nos próximos 7 dias.`,
+        title: t("insights.expiringSubscriptions"),
+        description: t("insights.expiringSubscriptionsDescription", {
+          count: dashboardData.expiringSoon.length,
+        }),
         type: "info" as const,
         icon: "clock" as const,
       });
@@ -121,12 +128,11 @@ export const InsightsScreen: React.FC = () => {
       const topCategory = dashboardData.categoryBreakdown[0];
       if (topCategory.percentage > 50) {
         insights.push({
-          title: "Categoria dominante",
-          description: `${
-            topCategory.category
-          } representa ${topCategory.percentage.toFixed(
-            0
-          )}% dos seus gastos. Considere diversificar.`,
+          title: t("insights.dominantCategory"),
+          description: t("insights.dominantCategoryDescription", {
+            category: topCategory.category,
+            percentage: topCategory.percentage.toFixed(0),
+          }),
           type: "tip" as const,
           icon: "pie-chart" as const,
         });
@@ -135,9 +141,8 @@ export const InsightsScreen: React.FC = () => {
 
     // Insight sobre economia
     insights.push({
-      title: "Dica de economia",
-      description:
-        "Revise assinaturas anuais. Podem ser até 20% mais baratas que mensais.",
+      title: t("insights.economyTip"),
+      description: t("insights.economyTipDescription"),
       type: "tip" as const,
       icon: "lightbulb" as const,
     });
@@ -180,8 +185,8 @@ export const InsightsScreen: React.FC = () => {
           {
             color:
               selectedPeriod === period
-                ? theme.colors.white
-                : theme.colors.textSecondary,
+                ? currentTheme.colors.white
+                : currentTheme.colors.textSecondary,
           },
         ]}
       >
@@ -191,13 +196,18 @@ export const InsightsScreen: React.FC = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: currentTheme.colors.background },
+      ]}
+    >
       {/* Background Gradient */}
       <LinearGradient
         colors={[
-          theme.colors.info + "15",
-          theme.colors.background,
-          theme.colors.background,
+          currentTheme.colors.primary + "15",
+          currentTheme.colors.background,
+          currentTheme.colors.background,
         ]}
         style={StyleSheet.absoluteFill}
       />
@@ -212,52 +222,59 @@ export const InsightsScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* Header */}
-          <Animated.View entering={FadeInUp.delay(100)} style={styles.header}>
-            <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-              Insights
+          <AnimatedSection delay={50} style={styles.header}>
+            <Text
+              style={[styles.title, { color: currentTheme.colors.textPrimary }]}
+            >
+              {t("insights.title")}
             </Text>
             <Text
-              style={[styles.subtitle, { color: theme.colors.textSecondary }]}
+              style={[
+                styles.subtitle,
+                { color: currentTheme.colors.textSecondary },
+              ]}
             >
-              Análise dos seus gastos e tendências
+              {t("insights.subtitle")}
             </Text>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Key Metrics */}
-          <Animated.View entering={FadeInUp.delay(200)} style={styles.section}>
+          <AnimatedSection delay={150} style={styles.section}>
             <View style={styles.metricsGrid}>
               <StatusCard
-                title="Média Mensal"
+                title={t("insights.monthlyAverage")}
                 value={formatCurrency(averageMonthly)}
                 status="info"
                 icon="activity"
-                subtitle={`Últimos ${
-                  selectedPeriod === "3m"
-                    ? "3"
-                    : selectedPeriod === "6m"
-                    ? "6"
-                    : "12"
-                } meses`}
+                subtitle={t("insights.lastPeriod", {
+                  period:
+                    selectedPeriod === "3m"
+                      ? "3"
+                      : selectedPeriod === "6m"
+                      ? "6"
+                      : "12",
+                })}
               />
 
               <StatusCard
-                title={growth === "up" ? "Crescimento" : "Redução"}
+                title={
+                  growth === "up"
+                    ? t("insights.growth")
+                    : t("insights.reduction")
+                }
                 value={`${growthPercentage.toFixed(1)}%`}
                 status={growth === "up" ? "warning" : "success"}
-                icon={growth === "up" ? "trending-up" : "trending-up"}
-                subtitle="Em relação à média"
+                icon={growth === "up" ? "trending-up" : "trending-down"}
+                subtitle={t("insights.comparedTo")}
               />
             </View>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Trend Chart */}
-          <Animated.View
-            entering={FadeInLeft.delay(300)}
-            style={styles.section}
-          >
+          <AnimatedSection delay={250} style={styles.section}>
             <ChartCard
-              title="Tendência de Gastos"
-              subtitle="Evolução dos gastos mensais"
+              title={t("insights.spendingTrends")}
+              subtitle={t("insights.spendingTrendsSubtitle")}
               icon="activity"
             >
               <View style={styles.periodSelector}>
@@ -265,48 +282,46 @@ export const InsightsScreen: React.FC = () => {
                 <PeriodButton period="6m" label="6M" />
                 <PeriodButton period="12m" label="12M" />
               </View>
-              <TrendChart data={trendData} color={theme.colors.info} />
+              <TrendChart data={trendData} color={currentTheme.colors.info} />
             </ChartCard>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Category Breakdown */}
           {dashboardData?.categoryBreakdown &&
             dashboardData.categoryBreakdown.length > 0 && (
-              <Animated.View
-                entering={FadeInLeft.delay(400)}
-                style={styles.section}
-              >
+              <AnimatedSection delay={350} style={styles.section}>
                 <ChartCard
-                  title="Gastos por Categoria"
-                  subtitle="Distribuição dos seus gastos"
+                  title={t("insights.expensesByCategory")}
+                  subtitle={t("insights.expensesByCategoryDescription")}
                   icon="pie-chart"
                 >
                   <CategoryChart data={dashboardData.categoryBreakdown} />
                 </ChartCard>
-              </Animated.View>
+              </AnimatedSection>
             )}
 
           {/* Insights & Tips */}
-          <Animated.View
-            entering={FadeInLeft.delay(500)}
-            style={styles.section}
-          >
+          <AnimatedSection delay={450} style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Icon name="lightbulb" size={20} color={theme.colors.secondary} />
+              <Icon
+                name="lightbulb"
+                size={20}
+                color={currentTheme.colors.secondary}
+              />
               <Text
                 style={[
                   styles.sectionTitle,
-                  { color: theme.colors.textPrimary },
+                  { color: currentTheme.colors.textPrimary },
                 ]}
               >
-                Insights & Dicas
+                {t("insights.insightsAndTips")}
               </Text>
             </View>
 
             {insights.map((insight, index) => (
-              <Animated.View
-                key={index}
-                entering={FadeInLeft.delay(600 + index * 100)}
+              <AnimatedSection
+                key={`insight-${index}`}
+                delay={550 + index * 100}
               >
                 <InsightCard
                   title={insight.title}
@@ -317,25 +332,26 @@ export const InsightsScreen: React.FC = () => {
                     Alert.alert(insight.title, insight.description)
                   }
                 />
-              </Animated.View>
+              </AnimatedSection>
             ))}
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Quick Actions */}
-          <Animated.View
-            entering={FadeInLeft.delay(700)}
-            style={styles.section}
-          >
+          <AnimatedSection delay={650} style={styles.section}>
             <GlassCard>
               <View style={styles.sectionHeader}>
-                <Icon name="zap" size={20} color={theme.colors.primary} />
+                <Icon
+                  name="zap"
+                  size={20}
+                  color={currentTheme.colors.primary}
+                />
                 <Text
                   style={[
                     styles.sectionTitle,
-                    { color: theme.colors.textPrimary },
+                    { color: currentTheme.colors.textPrimary },
                   ]}
                 >
-                  Ações Rápidas
+                  {t("insights.quickActions")}
                 </Text>
               </View>
 
@@ -349,15 +365,15 @@ export const InsightsScreen: React.FC = () => {
                   <Icon
                     name="activity"
                     size={24}
-                    color={theme.colors.primary}
+                    color={currentTheme.colors.primary}
                   />
                   <Text
                     style={[
                       styles.actionText,
-                      { color: theme.colors.textPrimary },
+                      { color: currentTheme.colors.textPrimary },
                     ]}
                   >
-                    Exportar Relatório
+                    {t("insights.exportReport")}
                   </Text>
                 </TouchableOpacity>
 
@@ -370,50 +386,50 @@ export const InsightsScreen: React.FC = () => {
                   <Icon
                     name="target"
                     size={24}
-                    color={theme.colors.secondary}
+                    color={currentTheme.colors.secondary}
                   />
                   <Text
                     style={[
                       styles.actionText,
-                      { color: theme.colors.textPrimary },
+                      { color: currentTheme.colors.textPrimary },
                     ]}
                   >
-                    Definir Metas
+                    {t("insights.defineGoals")}
                   </Text>
                 </TouchableOpacity>
               </View>
             </GlassCard>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Empty State */}
           {!dashboardData?.totalActiveSubscriptions && (
-            <Animated.View entering={FadeInUp.delay(400)}>
+            <AnimatedSection delay={350}>
               <GlassCard>
                 <View style={styles.emptyContent}>
                   <Icon
                     name="bar-chart-3"
                     size={48}
-                    color={theme.colors.textTertiary}
+                    color={currentTheme.colors.textTertiary}
                   />
                   <Text
                     style={[
                       styles.emptyTitle,
-                      { color: theme.colors.textPrimary },
+                      { color: currentTheme.colors.textPrimary },
                     ]}
                   >
-                    Nenhum dado disponível
+                    {t("insights.noData")}
                   </Text>
                   <Text
                     style={[
                       styles.emptySubtitle,
-                      { color: theme.colors.textSecondary },
+                      { color: currentTheme.colors.textSecondary },
                     ]}
                   >
-                    Adicione algumas assinaturas para ver insights detalhados
+                    {t("insights.addSomething")}
                   </Text>
                 </View>
               </GlassCard>
-            </Animated.View>
+            </AnimatedSection>
           )}
 
           {/* Bottom spacing for tab bar */}

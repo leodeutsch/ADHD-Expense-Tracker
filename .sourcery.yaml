@@ -1,0 +1,4 @@
+rule_settings:
+  disable:
+  - use-braces
+  - remove-unreachable-code

@@ -11,17 +11,23 @@ import {
   View,
 } from "react-native";
 import Animated, { FadeInLeft, FadeInUp } from "react-native-reanimated";
+import { AnimatedSection } from "../../components/ui/AnimatedScreen";
 import { GlassCard } from "../../components/ui/GlassCard";
 import { Icon } from "../../components/ui/Icon";
 import { SubscriptionCard } from "../../components/ui/SubscriptionCard";
+import { useStyles } from "../../hooks/useStyles";
+import { useTheme } from "../../hooks/useTheme";
+import { useTranslation } from "../../hooks/useTranslation";
 import { useSubscriptionStore } from "../../store/subscriptionStore";
 import { Subscription } from "../../types";
-import { theme } from "../../utils/theme";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 type FilterType = "all" | "active" | "expiring" | "paused";
 
 export const SubscriptionsScreen: React.FC = () => {
+  const currentTheme = useTheme();
+  const { t } = useTranslation();
+  const styles = useStyles(createStyles);
   const { subscriptions, loading, loadSubscriptions, deleteSubscription } =
     useSubscriptionStore();
   const [filter, setFilter] = useState<FilterType>("all");
@@ -82,12 +88,14 @@ export const SubscriptionsScreen: React.FC = () => {
 
   const handleDelete = (subscription: Subscription) => {
     Alert.alert(
-      "Excluir Assinatura",
-      `Tem certeza que deseja excluir "${subscription.name}"?`,
+      t("subscriptions.excludeSubscription"),
+      t("subscriptions.sureExcludeSubscription", {
+        subscription: subscription.name,
+      }),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Excluir",
+          text: t("common.delete"),
           style: "destructive",
           onPress: () => deleteSubscription(subscription.id),
         },
@@ -149,8 +157,8 @@ export const SubscriptionsScreen: React.FC = () => {
           {
             color:
               filter === filterType
-                ? theme.colors.white
-                : theme.colors.textSecondary,
+                ? currentTheme.colors.white
+                : currentTheme.colors.textSecondary,
           },
         ]}
       >
@@ -160,13 +168,18 @@ export const SubscriptionsScreen: React.FC = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: currentTheme.colors.background },
+      ]}
+    >
       {/* Background Gradient */}
       <LinearGradient
         colors={[
-          theme.colors.secondary + "15",
-          theme.colors.background,
-          theme.colors.background,
+          currentTheme.colors.primary + "15",
+          currentTheme.colors.background,
+          currentTheme.colors.background,
         ]}
         style={StyleSheet.absoluteFill}
       />
@@ -181,34 +194,39 @@ export const SubscriptionsScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* Header */}
-          <Animated.View entering={FadeInUp.delay(100)} style={styles.header}>
+          <AnimatedSection style={styles.header}>
             <View style={styles.headerContent}>
-              <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-                Assinaturas
+              <Text
+                style={[
+                  styles.title,
+                  { color: currentTheme.colors.textPrimary },
+                ]}
+              >
+                {t("subscriptions.title")}
               </Text>
               <TouchableOpacity style={styles.addButton} onPress={handleAdd}>
-                <Icon name="plus" size={24} color={theme.colors.white} />
+                <Icon name="plus" size={24} color={currentTheme.colors.white} />
               </TouchableOpacity>
             </View>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Summary */}
-          <Animated.View entering={FadeInUp.delay(200)} style={styles.section}>
+          <AnimatedSection style={styles.section} delay={200}>
             <GlassCard>
               <View style={styles.summaryContent}>
                 <View style={styles.summaryMain}>
                   <Text
                     style={[
                       styles.summaryLabel,
-                      { color: theme.colors.textSecondary },
+                      { color: currentTheme.colors.textSecondary },
                     ]}
                   >
-                    Total Mensal
+                    {t("subscriptions.monthlyTotal")}
                   </Text>
                   <Text
                     style={[
                       styles.summaryValue,
-                      { color: theme.colors.textPrimary },
+                      { color: currentTheme.colors.textPrimary },
                     ]}
                   >
                     {formatTotal(subscriptions)}
@@ -219,7 +237,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statValue,
-                        { color: theme.colors.success },
+                        { color: currentTheme.colors.success },
                       ]}
                     >
                       {getFilterCount("active")}
@@ -227,10 +245,10 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statLabel,
-                        { color: theme.colors.textTertiary },
+                        { color: currentTheme.colors.textTertiary },
                       ]}
                     >
-                      Ativas
+                      {t("subscriptions.active")}
                     </Text>
                   </View>
                   <View style={styles.statDivider} />
@@ -238,7 +256,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statValue,
-                        { color: theme.colors.warning },
+                        { color: currentTheme.colors.warning },
                       ]}
                     >
                       {getFilterCount("expiring")}
@@ -246,10 +264,10 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statLabel,
-                        { color: theme.colors.textTertiary },
+                        { color: currentTheme.colors.textTertiary },
                       ]}
                     >
-                      Vencendo
+                      {t("subscriptions.expiring")}
                     </Text>
                   </View>
                   <View style={styles.statDivider} />
@@ -257,7 +275,7 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statValue,
-                        { color: theme.colors.textTertiary },
+                        { color: currentTheme.colors.textTertiary },
                       ]}
                     >
                       {getFilterCount("paused")}
@@ -265,39 +283,42 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.statLabel,
-                        { color: theme.colors.textTertiary },
+                        { color: currentTheme.colors.textTertiary },
                       ]}
                     >
-                      Pausadas
+                      {t("subscriptions.paused")}
                     </Text>
                   </View>
                 </View>
               </View>
             </GlassCard>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Filters */}
-          <Animated.View
-            entering={FadeInLeft.delay(300)}
-            style={styles.section}
-          >
+          <AnimatedSection style={styles.section} delay={300}>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.filtersContent}
             >
-              <FilterButton filterType="all" label="Todas" />
-              <FilterButton filterType="active" label="Ativas" />
-              <FilterButton filterType="expiring" label="Vencendo" />
-              <FilterButton filterType="paused" label="Pausadas" />
+              <FilterButton filterType="all" label={t("subscriptions.all")} />
+              <FilterButton
+                filterType="active"
+                label={t("subscriptions.active")}
+              />
+              <FilterButton
+                filterType="expiring"
+                label={t("subscriptions.expiring")}
+              />
+              <FilterButton
+                filterType="paused"
+                label={t("subscriptions.paused")}
+              />
             </ScrollView>
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Subscriptions List */}
-          <Animated.View
-            entering={FadeInLeft.delay(400)}
-            style={styles.section}
-          >
+          <AnimatedSection style={styles.section} delay={400}>
             {filteredSubscriptions.length > 0 ? (
               filteredSubscriptions.map((subscription, index) => (
                 <Animated.View
@@ -308,8 +329,10 @@ export const SubscriptionsScreen: React.FC = () => {
                     subscription={subscription}
                     onPress={() =>
                       Alert.alert(
-                        "Detalhes",
-                        `Ver detalhes de ${subscription.name}`
+                        t("subscriptions.details"),
+                        t("subscriptions.seeDetails", {
+                          name: subscription.name,
+                        })
                       )
                     }
                     onEdit={() => handleEdit(subscription)}
@@ -324,27 +347,27 @@ export const SubscriptionsScreen: React.FC = () => {
                     <Icon
                       name="repeat"
                       size={48}
-                      color={theme.colors.textTertiary}
+                      color={currentTheme.colors.textTertiary}
                     />
                     <Text
                       style={[
                         styles.emptyTitle,
-                        { color: theme.colors.textPrimary },
+                        { color: currentTheme.colors.textPrimary },
                       ]}
                     >
                       {filter === "all"
-                        ? "Nenhuma assinatura"
-                        : "Nenhuma assinatura encontrada"}
+                        ? t("subscriptions.noSubscriptions")
+                        : t("subscriptions.noSubscriptionFound")}
                     </Text>
                     <Text
                       style={[
                         styles.emptySubtitle,
-                        { color: theme.colors.textSecondary },
+                        { color: currentTheme.colors.textSecondary },
                       ]}
                     >
                       {filter === "all"
-                        ? "Adicione sua primeira assinatura para começar"
-                        : "Altere o filtro para ver outras assinaturas"}
+                        ? t("subscriptions.addFirstSubscription")
+                        : t("subscriptions.changeFilter")}
                     </Text>
                     {filter === "all" && (
                       <TouchableOpacity
@@ -354,10 +377,10 @@ export const SubscriptionsScreen: React.FC = () => {
                         <Text
                           style={[
                             styles.emptyButtonText,
-                            { color: theme.colors.primary },
+                            { color: currentTheme.colors.primary },
                           ]}
                         >
-                          Adicionar Assinatura
+                          {t("subscriptions.addSubscription")}
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -365,7 +388,7 @@ export const SubscriptionsScreen: React.FC = () => {
                 </GlassCard>
               </Animated.View>
             )}
-          </Animated.View>
+          </AnimatedSection>
 
           {/* Bottom spacing for tab bar */}
           <View style={styles.bottomSpacing} />

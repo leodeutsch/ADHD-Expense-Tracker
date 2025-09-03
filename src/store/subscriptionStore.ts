@@ -1,12 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import uuid from "react-native-uuid";
 import { create } from "zustand";
+import { notificationService } from "../services/NotificationService";
 import { DashboardData, Subscription } from "../types";
 
 interface SubscriptionStore {
   subscriptions: Subscription[];
   dashboardData: DashboardData | null;
   loading: boolean;
+  notificationsEnabled: boolean;
 
   // Actions
   addSubscription: (
@@ -19,12 +21,86 @@ interface SubscriptionStore {
   deleteSubscription: (id: string) => Promise<void>;
   loadSubscriptions: () => Promise<void>;
   calculateDashboardData: () => void;
+
+  // Notification actions
+  initializeNotifications: () => Promise<void>;
+  toggleNotifications: (enabled: boolean) => Promise<void>;
+  rescheduleAllNotifications: () => Promise<void>;
+  testNotification: () => Promise<void>;
 }
 
 export const useSubscriptionStore = create<SubscriptionStore>((set, get) => ({
   subscriptions: [],
   dashboardData: null,
   loading: false,
+  notificationsEnabled: false,
+
+  initializeNotifications: async () => {
+    try {
+      await notificationService.initialize();
+      const settings = notificationService.getSettings();
+      set({ notificationsEnabled: settings.enabled });
+
+      // Reagenda todas as notificações existentes
+      const { subscriptions } = get();
+      for (const subscription of subscriptions) {
+        if (
+          subscription.isReminderEnabled &&
+          subscription.status === "ACTIVE"
+        ) {
+          await notificationService.scheduleSubscriptionReminders(subscription);
+        }
+      }
+    } catch (error) {
+      console.error("Error initializing notifications:", error);
+    }
+  },
+
+  toggleNotifications: async (enabled: boolean) => {
+    try {
+      await notificationService.updateSettings({ enabled });
+      set({ notificationsEnabled: enabled });
+
+      if (enabled) {
+        // Reagenda todas as notificações
+        await get().rescheduleAllNotifications();
+      } else {
+        // Cancela todas as notificações
+        await notificationService.cancelAllNotifications();
+      }
+    } catch (error) {
+      console.error("Error toggling notifications:", error);
+    }
+  },
+
+  rescheduleAllNotifications: async () => {
+    try {
+      const { subscriptions } = get();
+
+      // Cancela todas as notificações existentes
+      await notificationService.cancelAllNotifications();
+
+      // Reagenda para assinaturas ativas com lembrete habilitado
+      for (const subscription of subscriptions) {
+        if (
+          subscription.isReminderEnabled &&
+          subscription.status === "ACTIVE"
+        ) {
+          await notificationService.scheduleSubscriptionReminders(subscription);
+        }
+      }
+    } catch (error) {
+      console.error("Error rescheduling notifications:", error);
+    }
+  },
+
+  testNotification: async () => {
+    try {
+      await notificationService.scheduleTestNotification();
+    } catch (error) {
+      console.error("Error sending test notification:", error);
+    }
+  },
 
   addSubscription: async (subscriptionData) => {
     set({ loading: true });
@@ -49,6 +125,23 @@ export const useSubscriptionStore = create<SubscriptionStore>((set, get) => ({
       loading: false,
     });
 
+    // Agenda notificações se habilitado
+    if (
+      newSubscription.isReminderEnabled &&
+      newSubscription.status === "ACTIVE"
+    ) {
+      try {
+        await notificationService.scheduleSubscriptionReminders(
+          newSubscription
+        );
+      } catch (error) {
+        console.error(
+          "Error scheduling notifications for new subscription:",
+          error
+        );
+      }
+    }
+
     get().calculateDashboardData();
   },
 
@@ -56,6 +149,8 @@ export const useSubscriptionStore = create<SubscriptionStore>((set, get) => ({
     set({ loading: true });
 
     const currentSubscriptions = get().subscriptions;
+    const oldSubscription = currentSubscriptions.find((sub) => sub.id === id);
+
     const updatedSubscriptions = currentSubscriptions.map((sub) =>
       sub.id === id
         ? { ...sub, ...updates, updatedAt: new Date().toISOString() }
@@ -72,11 +167,57 @@ export const useSubscriptionStore = create<SubscriptionStore>((set, get) => ({
       loading: false,
     });
 
+    // Gerencia notificações baseado nas mudanças
+    const updatedSubscription = updatedSubscriptions.find(
+      (sub) => sub.id === id
+    );
+
+    if (updatedSubscription) {
+      try {
+        // Se mudou configurações de lembrete, data de cobrança ou status
+        const reminderChanged =
+          oldSubscription?.isReminderEnabled !==
+          updatedSubscription.isReminderEnabled;
+        const dateChanged =
+          oldSubscription?.nextChargeDate !==
+          updatedSubscription.nextChargeDate;
+        const statusChanged =
+          oldSubscription?.status !== updatedSubscription.status;
+
+        if (reminderChanged || dateChanged || statusChanged) {
+          // Cancela notificações antigas
+          await notificationService.cancelSubscriptionReminders(id);
+
+          // Agenda novas se apropriado
+          if (
+            updatedSubscription.isReminderEnabled &&
+            updatedSubscription.status === "ACTIVE"
+          ) {
+            await notificationService.scheduleSubscriptionReminders(
+              updatedSubscription
+            );
+          }
+        }
+      } catch (error) {
+        console.error("Error updating notifications for subscription:", error);
+      }
+    }
+
     get().calculateDashboardData();
   },
 
   deleteSubscription: async (id) => {
     set({ loading: true });
+
+    // Cancela notificações antes de deletar
+    try {
+      await notificationService.cancelSubscriptionReminders(id);
+    } catch (error) {
+      console.error(
+        "Error canceling notifications for deleted subscription:",
+        error
+      );
+    }
 
     const currentSubscriptions = get().subscriptions;
     const updatedSubscriptions = currentSubscriptions.filter(
@@ -105,6 +246,11 @@ export const useSubscriptionStore = create<SubscriptionStore>((set, get) => ({
 
       set({ subscriptions, loading: false });
       get().calculateDashboardData();
+
+      // Inicializa notificações após carregar assinaturas
+      if (!get().notificationsEnabled) {
+        await get().initializeNotifications();
+      }
     } catch (error) {
       console.error("Error loading subscriptions:", error);
       set({ subscriptions: [], loading: false });

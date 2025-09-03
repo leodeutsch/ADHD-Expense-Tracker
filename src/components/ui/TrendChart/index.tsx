@@ -7,9 +7,11 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
+import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import { theme } from "../../../utils/theme";
 import { chartWidth } from "../ChartCard";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 interface TrendData {
   month: string;
@@ -25,6 +27,8 @@ export const TrendChart: React.FC<TrendChartProps> = ({
   data,
   color = theme.colors.primary,
 }) => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const animationProgress = useSharedValue(0);
   const maxAmount = Math.max(...data.map((item) => item.amount));
   const chartHeight = 120;
@@ -80,7 +84,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({
         <Animated.Text
           style={[
             styles.monthLabel,
-            { color: theme.colors.textTertiary },
+            { color: currentTheme.colors.textTertiary },
             animatedTextStyle,
           ]}
         >
@@ -89,7 +93,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({
         <Animated.Text
           style={[
             styles.amountLabel,
-            { color: theme.colors.textSecondary },
+            { color: currentTheme.colors.textSecondary },
             animatedTextStyle,
           ]}
         >

@@ -6,10 +6,11 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { theme } from "../../../utils/theme";
+import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import { GlassCard } from "../GlassCard";
 import { Icon, IconName } from "../Icon";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 interface InsightCardProps {
   title: string;
@@ -26,21 +27,23 @@ export const InsightCard: React.FC<InsightCardProps> = ({
   type,
   onPress,
 }) => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
 
   const getTypeColor = () => {
     switch (type) {
       case "tip":
-        return theme.colors.secondary;
+        return currentTheme.colors.secondary;
       case "warning":
-        return theme.colors.warning;
+        return currentTheme.colors.warning;
       case "success":
-        return theme.colors.success;
+        return currentTheme.colors.success;
       case "info":
-        return theme.colors.info;
+        return currentTheme.colors.info;
       default:
-        return theme.colors.primary;
+        return currentTheme.colors.primary;
     }
   };
 
@@ -86,11 +89,16 @@ export const InsightCard: React.FC<InsightCardProps> = ({
           <Icon name={typeIcon} size={18} color={typeColor} />
         </View>
         <View style={styles.textContainer}>
-          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+          <Text
+            style={[styles.title, { color: currentTheme.colors.textPrimary }]}
+          >
             {title}
           </Text>
           <Text
-            style={[styles.description, { color: theme.colors.textSecondary }]}
+            style={[
+              styles.description,
+              { color: currentTheme.colors.textSecondary },
+            ]}
           >
             {description}
           </Text>
@@ -99,7 +107,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({
           <Icon
             name="chevron-right"
             size={16}
-            color={theme.colors.textTertiary}
+            color={currentTheme.colors.textTertiary}
           />
         )}
       </View>

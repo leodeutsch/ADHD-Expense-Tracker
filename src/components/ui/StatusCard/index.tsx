@@ -6,10 +6,11 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { theme } from "../../../utils/theme";
+import { useStyles } from "../../../hooks/useStyles";
+import { useTheme } from "../../../hooks/useTheme";
 import { GlassCard } from "../GlassCard";
 import { Icon, IconName } from "../Icon";
-import { styles } from "./styles";
+import { createStyles } from "./styles";
 
 interface StatusCardProps {
   title: string;
@@ -28,21 +29,23 @@ export const StatusCard: React.FC<StatusCardProps> = ({
   status,
   onPress,
 }) => {
+  const currentTheme = useTheme();
+  const styles = useStyles(createStyles);
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
 
   const getStatusColor = () => {
     switch (status) {
       case "success":
-        return theme.colors.success;
+        return currentTheme.colors.success;
       case "warning":
-        return theme.colors.warning;
+        return currentTheme.colors.warning;
       case "danger":
-        return theme.colors.danger;
+        return currentTheme.colors.danger;
       case "info":
-        return theme.colors.info;
+        return currentTheme.colors.info;
       default:
-        return theme.colors.primary;
+        return currentTheme.colors.primary;
     }
   };
 
@@ -72,17 +75,21 @@ export const StatusCard: React.FC<StatusCardProps> = ({
         >
           <Icon name={icon} size={20} color={getStatusColor()} />
         </View>
-        <Text style={[styles.title, { color: theme.colors.textSecondary }]}>
+        <Text
+          style={[styles.title, { color: currentTheme.colors.textSecondary }]}
+        >
           {title}
         </Text>
       </View>
 
-      <Text style={[styles.value, { color: theme.colors.textPrimary }]}>
+      <Text style={[styles.value, { color: currentTheme.colors.textPrimary }]}>
         {value}
       </Text>
 
       {subtitle && (
-        <Text style={[styles.subtitle, { color: theme.colors.textTertiary }]}>
+        <Text
+          style={[styles.subtitle, { color: currentTheme.colors.textTertiary }]}
+        >
           {subtitle}
         </Text>
       )}
